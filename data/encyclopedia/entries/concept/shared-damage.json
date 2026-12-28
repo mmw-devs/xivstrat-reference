@@ -1,6 +1,12 @@
 {
   "id": "concept:shared-damage",
   "title": "分摊",
+  "assets": [
+    {
+      "kind": "indicator",
+      "key": "damage-variant-stack"
+    }
+  ],
   "body": [
     [
       {

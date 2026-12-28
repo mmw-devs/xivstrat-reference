@@ -22,7 +22,7 @@ console.log(
 
 const linkedKeys = new Set(
   entries.flatMap((entry) =>
-    entry.asset ? [`${entry.asset.kind}:${entry.asset.key}`] : [],
+    entry.assets.map((item) => `${item.kind}:${item.key}`),
   ),
 )
 const unlinked = assets.filter(

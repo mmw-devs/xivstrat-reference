@@ -1,6 +1,12 @@
 {
   "id": "concept:physical-damage",
   "title": "物理伤害",
+  "assets": [
+    {
+      "kind": "indicator",
+      "key": "damage-type-physical"
+    }
+  ],
   "body": [
     [
       {

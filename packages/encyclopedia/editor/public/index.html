@@ -18,24 +18,27 @@
       <div class="top-actions">
         <span id="save-status" class="save-status" role="status"></span>
         <button id="discard-btn" class="btn ghost" type="button" title="放弃当前未保存的修改">还原</button>
-        <button id="save-btn" class="btn primary" type="button" title="保存到 data/encyclopedia (⌘/Ctrl+S)">保存</button>
+        <button id="save-btn" class="btn primary" type="button" title="保存到 data/encyclopedia (⌘/Ctrl+S)">保存 <kbd class="kbd kbd-on-primary">⌘S</kbd></button>
         <button id="new-entry-btn" class="btn" type="button">＋ 新建词条</button>
       </div>
     </header>
 
     <main class="layout">
       <aside class="sidebar" aria-label="词条列表">
-        <div class="search-box">
-          <input id="search-input" type="search" placeholder="搜索标题、ID 或别名" autocomplete="off" aria-label="搜索词条" />
-          <button id="clear-search" type="button" class="icon-btn" aria-label="清空搜索" hidden>×</button>
+        <div class="sidebar-header">
+          <div class="search-box">
+            <input id="search-input" type="search" placeholder="搜索标题、ID 或别名" autocomplete="off" aria-label="搜索词条" />
+            <kbd id="search-kbd" class="kbd search-kbd" aria-hidden="true">/</kbd>
+            <button id="clear-search" type="button" class="icon-btn" aria-label="清空搜索" hidden>×</button>
+          </div>
+          <div class="filters" role="tablist" aria-label="词条筛选">
+            <button type="button" class="filter is-active" data-filter="all">全部 <span data-count="all"></span></button>
+            <button type="button" class="filter" data-filter="authored">手工 <span data-count="authored"></span></button>
+            <button type="button" class="filter" data-filter="catalog">素材 <span data-count="catalog"></span></button>
+            <button type="button" class="filter" data-filter="issues">问题 <span data-count="issues"></span></button>
+          </div>
+          <div id="entry-count" class="list-summary muted"></div>
         </div>
-        <div class="filters" role="tablist" aria-label="词条筛选">
-          <button type="button" class="filter is-active" data-filter="all">全部 <span data-count="all"></span></button>
-          <button type="button" class="filter" data-filter="authored">手工 <span data-count="authored"></span></button>
-          <button type="button" class="filter" data-filter="catalog">素材 <span data-count="catalog"></span></button>
-          <button type="button" class="filter" data-filter="issues">问题 <span data-count="issues"></span></button>
-        </div>
-        <div id="entry-count" class="list-summary muted"></div>
         <ul id="entry-list" class="entry-list"></ul>
       </aside>
 

@@ -1,0 +1,13 @@
+{
+  "id": "job:magic",
+  "assets": [
+    {
+      "kind": "job",
+      "key": "magic"
+    },
+    {
+      "kind": "role",
+      "key": "magic"
+    }
+  ]
+}

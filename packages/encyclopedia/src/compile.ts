@@ -31,11 +31,12 @@ function freezeEntry(entry: Entry): Entry {
     entry.related && entry.related.length > 0
       ? Object.freeze([...entry.related])
       : undefined
+  const assets = Object.freeze(entry.assets.map((item) => Object.freeze({ kind: item.kind, key: item.key })))
   return Object.freeze({
     id: entry.id,
     title: entry.title,
     aliases,
-    ...(entry.asset ? { asset: Object.freeze({ ...entry.asset }) } : {}),
+    assets,
     body,
     ...(related ? { related } : {}),
     origin: entry.origin,
@@ -219,6 +220,8 @@ export function validateEntries(
   const assetKeys = new Set(assets.map(assetKey))
   const entryById = new Map<string, Entry>()
 
+  const assetOwner = new Map<string, string>()
+
   for (const entry of entries) {
     const id = normalizeText(entry.id)
     if (id === '') {
@@ -249,8 +252,9 @@ export function validateEntries(
       })
     }
 
-    if (entry.asset) {
-      const key = assetKey(entry.asset)
+    const seenAssets = new Set<string>()
+    for (const assetRef of entry.assets ?? []) {
+      const key = assetKey(assetRef)
       if (!assetKeys.has(key)) {
         issues.push({
           severity: 'error',
@@ -259,6 +263,21 @@ export function validateEntries(
           target: key,
           message: `词条关联的素材不存在：${key}`,
         })
+        continue
+      }
+      if (seenAssets.has(key)) continue
+      seenAssets.add(key)
+      const owner = assetOwner.get(key)
+      if (owner && owner !== id) {
+        issues.push({
+          severity: 'error',
+          code: 'asset-conflict',
+          entryId: id,
+          target: key,
+          message: `素材 ${key} 已被词条 ${owner} 关联，不能重复绑定`,
+        })
+      } else {
+        assetOwner.set(key, id)
       }
     }
   }
@@ -292,7 +311,16 @@ export function validateEntries(
       const related = normalizeRelated(entry.related, id, issues, { reportDuplicates: true })
       if (related) {
         for (const target of related) {
-          targets.push(target)
+          if (target === id) {
+            issues.push({
+              severity: 'error',
+              code: 'cycle',
+              entryId: id,
+              target,
+              message: `关联词条不能指向自身：${id} → ${id}`,
+            })
+            continue
+          }
           if (!entryById.has(target)) {
             issues.push({
               severity: 'error',
@@ -343,12 +371,48 @@ export function validateEntries(
     if ((state.get(id) ?? 0) === 0) visit(id)
   }
 
+  // 检查手工词条的标题/别名是否与其他词条重名（防止下游自动匹配时因歧义被跳过）
+  const entriesByTerm = new Map<string, Entry[]>()
+  for (const entry of entryById.values()) {
+    const terms = new Set<string>()
+    const title = normalizeText(entry.title)
+    if (title !== '') terms.add(title)
+    for (const alias of entry.aliases ?? []) {
+      const normalized = normalizeText(alias)
+      if (normalized !== '') terms.add(normalized)
+    }
+    for (const term of terms) {
+      const list = entriesByTerm.get(term)
+      if (list) list.push(entry)
+      else entriesByTerm.set(term, [entry])
+    }
+  }
+  for (const [term, matched] of entriesByTerm) {
+    if (matched.length < 2) continue
+    for (const entry of matched) {
+      if (entry.origin !== 'authored') continue
+      const others = matched.filter((other) => other.id !== entry.id)
+      const label = others
+        .map((other) => `${other.id}（${other.origin === 'catalog' ? '素材' : '手工'}）`)
+        .join('、')
+      issues.push({
+        severity: 'warning',
+        code: 'duplicate-term',
+        entryId: entry.id,
+        target: others[0]?.id,
+        message: `标题或别名「${term}」与其他词条重复：${label}，可能导致下游自动匹配跳过`,
+      })
+    }
+  }
+
   return issues
 }
 
 /**
  * 根据素材目录生成基础词条，再应用手工词条草稿。
- * 名称为空的素材不生成基础词条，需要补充时可在草稿里给它们指定标题。
+ * - 已被手工词条 `assets` 声明覆盖的素材，不再生成独立的空占位 `catalog` 词条。
+ * - 名称为空的素材不生成基础词条；没有说明文字的战斗标记（`indicator`）也不自动生成空占位词条。
+ * - 需要补充时可在手工草稿里指定标题/正文，它们仍会自动关联对应素材。
  */
 export function compileEntries({ assets, drafts = [] }: CompileInput): CompileResult {
   const issues: EntryIssue[] = []
@@ -359,24 +423,11 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
     assetByEntryId.set(assetEntryId(asset.kind, asset.key), asset)
   }
 
-  for (const asset of assets) {
-    const id = assetEntryId(asset.kind, asset.key)
-    const title = normalizeText(asset.name)
-    if (title === '') continue
-    entriesById.set(
-      id,
-      freezeEntry({
-        id,
-        title,
-        aliases: [],
-        asset: { kind: asset.kind, key: asset.key },
-        body: bodyFromDescription(asset.description),
-        origin: 'catalog',
-      }),
-    )
-  }
-
+  // 先解析手工草稿，收集已被手工词条声明关联的素材，避免为它们重复生成 catalog 占位词条。
+  const compiledDrafts = new Map<string, Entry>()
+  const claimedAssetIds = new Set<string>()
   const seenDraftIds = new Set<string>()
+
   for (const draft of drafts) {
     const id = normalizeText(draft.id)
     if (id === '') {
@@ -399,50 +450,66 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
     seenDraftIds.add(id)
 
     const matchedAsset = assetByEntryId.get(id)
-    let asset: Asset | undefined
+    let linkedAssets: Asset[] = []
 
-    if (draft.asset !== undefined) {
-      if (draft.asset === null || typeof draft.asset !== 'object') {
+    if (draft.assets !== undefined) {
+      if (!Array.isArray(draft.assets)) {
         issues.push({
           severity: 'error',
           code: 'unknown-asset',
           entryId: id,
-          message: '词条的素材关联格式不正确',
+          message: '词条的关联素材列表必须是数组',
         })
         continue
       }
-      const linkedKey = assetEntryId(draft.asset.kind, draft.asset.key)
-      const linkedAsset = assetByEntryId.get(linkedKey)
-      if (!linkedAsset) {
-        issues.push({
-          severity: 'error',
-          code: 'unknown-asset',
-          entryId: id,
-          target: linkedKey,
-          message: `词条关联的素材不存在：${linkedKey}`,
-        })
-        continue
+      let valid = true
+      const seenKeys = new Set<string>()
+      for (const item of draft.assets) {
+        if (item === null || typeof item !== 'object') {
+          valid = false
+          issues.push({
+            severity: 'error',
+            code: 'unknown-asset',
+            entryId: id,
+            message: '词条的素材关联格式不正确',
+          })
+          continue
+        }
+        const linkedKey = assetEntryId(item.kind, item.key)
+        const linkedAsset = assetByEntryId.get(linkedKey)
+        if (!linkedAsset) {
+          valid = false
+          issues.push({
+            severity: 'error',
+            code: 'unknown-asset',
+            entryId: id,
+            target: linkedKey,
+            message: `词条关联的素材不存在：${linkedKey}`,
+          })
+          continue
+        }
+        if (seenKeys.has(linkedKey)) continue
+        seenKeys.add(linkedKey)
+        linkedAssets.push(linkedAsset)
       }
-      if (
-        matchedAsset &&
-        (matchedAsset.kind !== linkedAsset.kind || matchedAsset.key !== linkedAsset.key)
-      ) {
+      if (!valid) continue
+      if (matchedAsset && !seenKeys.has(assetKey(matchedAsset))) {
         issues.push({
           severity: 'error',
           code: 'asset-mismatch',
           entryId: id,
-          target: linkedKey,
-          message: `词条标识 ${id} 对应的是 ${assetKey(matchedAsset)}，不能关联到 ${linkedKey}`,
+          target: assetKey(matchedAsset),
+          message: `词条标识 ${id} 对应的是 ${assetKey(matchedAsset)}，assets 中必须包含它`,
         })
         continue
       }
-      asset = linkedAsset
-    } else {
-      asset = matchedAsset
+    } else if (matchedAsset) {
+      linkedAssets = [matchedAsset]
     }
 
+    const primaryAsset = matchedAsset ?? linkedAssets[0]
     const title =
-      draft.title !== undefined ? normalizeText(draft.title) : normalizeText(asset?.name)
+      draft.title !== undefined ? normalizeText(draft.title) : normalizeText(primaryAsset?.name)
     if (title === '') {
       issues.push({
         severity: 'error',
@@ -459,25 +526,54 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
       if (normalized === undefined) continue
       body = normalized
     } else {
-      body = bodyFromDescription(asset?.description)
+      body = bodyFromDescription(primaryAsset?.description)
     }
 
     const related = normalizeRelated(draft.related, id, issues)
     if (related === undefined) continue
 
     const aliases = normalizeAliases(draft.aliases)
+    const entry = freezeEntry({
+      id,
+      title,
+      aliases,
+      assets: linkedAssets.map((item) => ({ kind: item.kind, key: item.key })),
+      body,
+      ...(related.length > 0 ? { related } : {}),
+      origin: 'authored',
+    })
+    compiledDrafts.set(id, entry)
+    for (const item of linkedAssets) claimedAssetIds.add(assetKey(item))
+  }
+
+  // 生成基础词条（若存在对应手工词条，则在原位置直接使用手工词条以保持排序稳定）
+  for (const asset of assets) {
+    const id = assetEntryId(asset.kind, asset.key)
+    const override = compiledDrafts.get(id)
+    if (override) {
+      entriesById.set(id, override)
+      continue
+    }
+    if (claimedAssetIds.has(id)) continue
+    const title = normalizeText(asset.name)
+    if (title === '') continue
+    const body = bodyFromDescription(asset.description)
+    if (asset.kind === 'indicator' && body.length === 0) continue
     entriesById.set(
       id,
       freezeEntry({
         id,
         title,
-        aliases,
-        ...(asset ? { asset: { kind: asset.kind, key: asset.key } } : {}),
+        aliases: [],
+        assets: [{ kind: asset.kind, key: asset.key }],
         body,
-        ...(related.length > 0 ? { related } : {}),
-        origin: 'authored',
+        origin: 'catalog',
       }),
     )
+  }
+
+  for (const [id, entry] of compiledDrafts) {
+    if (!entriesById.has(id)) entriesById.set(id, entry)
   }
 
   const entries = Object.freeze([...entriesById.values()])

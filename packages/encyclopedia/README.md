@@ -18,7 +18,7 @@ interface Entry {
   id: string
   title: string
   aliases: readonly string[]
-  asset?: { kind: AssetKind; key: string } // 关联的素材，可省略
+  assets: readonly AssetRef[] // 关联的游戏素材（0..N，assets[0] 为主展示图标）
   body: readonly Paragraph[] // 正文，段落由文字节点和引用节点组成；仅在句子内部需要跳转时使用行内 ref
   related?: readonly string[] // 显式关联的词条 ID 列表（不含展示前缀或标点；反向引用自动推导）
   origin: 'catalog' | 'authored'
@@ -45,7 +45,7 @@ type Paragraph = readonly InlineNode[]
 - 正文取素材的说明文字；没有说明时正文为空；
 - 来源标记为 `origin: 'catalog'`。
 
-名称为空的素材不会自动生成词条。当前目录里有 4 条这样的素材：`role:boss`、`role:enemy-level1`、`entity:061712`、`entity:061707`；如果以后要给它们写解释，需要在手工词条里提供标题。
+名称为空的素材不会自动生成词条。没有说明文字的战斗标记（`indicator`）也不会自动生成空占位词条，避免与手工 `concept:*` 词条重名冲突；行内素材标记 `indicator:<key>` 仍直接解析自 `@mmw-devs/xivstrat-reference` 素材目录。如果以后需要给某个战斗标记补充百科说明，直接在 `data/encyclopedia/overrides/indicator/<key>.json` 撰写手工词条即可，仍会自动关联对应素材。
 
 ## 手工词条与补充
 
@@ -159,6 +159,10 @@ const entry = index.get('buff:215520')
 - 正文引用了不存在的词条；
 - 正文引用形成循环（包括词条引用自己）。循环按环报告一次，并列出完整的引用链。
 
+会报告的提醒（warning，不阻断保存与构建）：
+
+- 手工词条的标题或别名与其他词条（尤其是素材生成的 `catalog` 词条）重复时，报告 `duplicate-term`，提示可能导致下游自动匹配因歧义被跳过。
+
 被拒绝的手工草稿不会进入 `entries`，它们对应的标识会继续由基础词条（如果有）提供。已经存在的词条如果正文里有未解析引用或循环，仍然会保留在 `entries` 中，同时报告错误，方便一次性看到全部问题。
 
 ## 解析正文引用与输出数据
@@ -176,7 +180,7 @@ const resolved = resolveParagraph(entry.body[0], index)
 
 - `resolveParagraph` / `resolveBody` 把 `InlineNode` 中的 `ref` 解析为目标词条对象，显示文字取节点 `label`，没有 `label` 时取目标词条 `title`。
 - `compileEntries` 已经对未解析引用和循环引用报错误；`resolveBody` 在目标缺失时返回 `undefined`，调用方不能假设一定能渲染出完整正文。
-- 需要给提示组件消费的数据由 `scripts/build-data.ts` 生成到 `dist/encyclopedia.json`，类型是 `CompiledEncyclopediaData`（`formatVersion: 1`，包含生成器标记和完整词条）。
+- 需要给提示组件消费的数据由 `scripts/build-data.ts` 生成到 `dist/encyclopedia.json`，类型是 `CompiledEncyclopediaData`（`formatVersion: 2`，包含生成器标记和完整词条，`Entry.assets` 为 0..N 素材数组，`createEntryIndex` 同时按 `entry.id` 与所有关联素材 ID 建索引）。
 - 攻略正文如何使用词条标识、何时可以写引用、缺失词条如何降级，统一见 `docs/data-gaps-report.md`、`docs/content-package-manual.md` 与站点的 `docs/interaction-contract.md`。攻略正文只写普通文字，不写引用标记。
 
 ## 检查与测试

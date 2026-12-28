@@ -13,7 +13,7 @@ export function buildEncyclopediaData(): { data: CompiledEncyclopediaData; error
   const { entries, issues } = compileEntries({ assets: listAllAssets(), drafts: authoredEntries })
   const errors = issues.filter((issue) => issue.severity === 'error')
   const data: CompiledEncyclopediaData = {
-    formatVersion: 1,
+    formatVersion: 2,
     generator: 'packages/encyclopedia/scripts/build-data.ts',
     entries,
   }

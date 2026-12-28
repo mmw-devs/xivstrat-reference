@@ -1,0 +1,21 @@
+{
+  "id": "job:dps",
+  "aliases": [
+    "输出职能"
+  ],
+  "assets": [
+    {
+      "kind": "job",
+      "key": "dps"
+    },
+    {
+      "kind": "role",
+      "key": "dps"
+    }
+  ],
+  "body": [],
+  "related": [
+    "job:healer",
+    "job:tank"
+  ]
+}

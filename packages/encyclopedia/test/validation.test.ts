@@ -14,13 +14,13 @@ import {
 function makeEntry(
   id: string,
   body: readonly Paragraph[] = [],
-  extra: { title?: string; asset?: Entry['asset'] } = {},
+  extra: { title?: string; assets?: Entry['assets'] } = {},
 ): Entry {
   return {
     id,
     title: extra.title ?? id,
     aliases: [],
-    ...(extra.asset ? { asset: extra.asset } : {}),
+    assets: extra.assets ?? [],
     body,
     origin: 'authored',
   }
@@ -90,7 +90,7 @@ test('validateEntries 直接检查重复标识、空标题和未知素材', () =
     makeEntry('', [paragraph(text('空标识'))], { title: '无名' }),
     makeEntry('empty-title', [paragraph(text('空标题'))], { title: '' }),
     makeEntry('unknown-asset', [paragraph(text('说明'))], {
-      asset: { kind: 'buff', key: '999' },
+      assets: [{ kind: 'buff', key: '999' }],
     }),
   ]
   const issues = validateEntries(entries, assets)
@@ -118,7 +118,7 @@ test('validateEntries 检查空的引用目标与错误的节点', () => {
   assert.ok(issues.some((issue) => issue.code === 'invalid-node'))
 })
 
-test('related 字段校验：不存在的目标、重复项、非数组与循环引用（含自引用及跨 body/related）', () => {
+test('related 字段校验：不存在的目标、重复项、非数组与自引用，允许双向/互相关联', () => {
   const compiledMissing = compileEntries({
     assets: [],
     drafts: [
@@ -143,14 +143,13 @@ test('related 字段校验：不存在的目标、重复项、非数组与循环
     assets: [],
     drafts: [
       { id: 'concept:self', title: 'Self', related: ['concept:self'] },
-      { id: 'concept:x', title: 'X', body: [paragraph(ref('concept:y'))] },
+      { id: 'concept:x', title: 'X', related: ['concept:y'] },
       { id: 'concept:y', title: 'Y', related: ['concept:x'] },
     ],
   })
   const cycleIssues = compiledCycle.issues.filter((issue) => issue.code === 'cycle')
-  assert.equal(cycleIssues.length, 2)
+  assert.equal(cycleIssues.length, 1)
   assert.ok(cycleIssues.some((issue) => /concept:self → concept:self/.test(issue.message)))
-  assert.ok(cycleIssues.some((issue) => /concept:x → concept:y → concept:x/.test(issue.message)))
 
   const badRelated = 'concept:b' as unknown as readonly string[]
   const compiledBad = compileEntries({
@@ -167,6 +166,7 @@ test('related 字段校验：不存在的目标、重复项、非数组与循环
         id: 'concept:dup',
         title: 'Dup',
         aliases: [],
+        assets: [],
         body: [],
         related: ['concept:target', 'concept:target'],
         origin: 'authored',
@@ -194,4 +194,79 @@ test('createEntryIndex 按标识返回词条', () => {
   assert.equal(index.get('concept:a')?.title, 'concept:a')
   assert.equal(index.get('concept:missing'), undefined)
   assert.equal(index.size, 2)
+})
+
+test('手工词条的标题或别名与其他词条重名时给出 duplicate-term 提醒，纯素材间重名不提醒', () => {
+  const assets: Asset[] = [
+    {
+      kind: 'role',
+      key: 'tank',
+      name: 'T',
+      icons: ['tank.png'],
+      icon: 'tank.png',
+      status: 'active',
+      iconStatus: 'ok',
+      source: { type: 'legacy', ref: 'test' },
+    },
+    {
+      kind: 'job',
+      key: 'tank',
+      name: 'T',
+      icons: ['tank.png'],
+      icon: 'tank.png',
+      status: 'active',
+      iconStatus: 'ok',
+      source: { type: 'legacy', ref: 'test' },
+    },
+    {
+      kind: 'buff',
+      key: '215520',
+      gameId: '215520',
+      name: '伤害降低',
+      description: '攻击所造成的伤害降低',
+      icons: ['icon.png'],
+      icon: 'icon.png',
+      status: 'active',
+      iconStatus: 'ok',
+      source: { type: 'legacy', ref: 'test' },
+    },
+  ]
+
+  // 纯素材之间的重名（role:tank 与 job:tank）不触发提醒
+  const catalogOnly = compileEntries({ assets })
+  assert.equal(catalogOnly.issues.some((issue) => issue.code === 'duplicate-term'), false)
+
+  // 手工词条的标题或别名与素材重名时，触发 warning
+  const withCollision = compileEntries({
+    assets,
+    drafts: [
+      { id: 'concept:dmg-down', title: '伤害降低', body: [paragraph(text('说明'))] },
+      { id: 'concept:tank-role', title: '坦克', aliases: ['T'], body: [paragraph(text('说明'))] },
+      { id: 'concept:self-alias', title: '独立概念', aliases: ['独立概念'], body: [paragraph(text('说明'))] },
+    ],
+  })
+
+  const warnings = withCollision.issues.filter((issue) => issue.code === 'duplicate-term')
+  assert.ok(warnings.every((issue) => issue.severity === 'warning'))
+  assert.ok(
+    warnings.some(
+      (issue) =>
+        issue.entryId === 'concept:dmg-down' &&
+        issue.target === 'buff:215520' &&
+        issue.message.includes('伤害降低'),
+    ),
+  )
+  assert.ok(
+    warnings.some(
+      (issue) =>
+        issue.entryId === 'concept:tank-role' &&
+        issue.message.includes('T') &&
+        issue.message.includes('role:tank') &&
+        issue.message.includes('job:tank'),
+    ),
+  )
+  assert.equal(
+    warnings.some((issue) => issue.entryId === 'concept:self-alias'),
+    false,
+  )
 })

@@ -54,7 +54,7 @@ test('素材目录自动生成基础词条，跳过名称为空的素材', () =>
     id: 'buff:215520',
     title: '伤害降低',
     aliases: [],
-    asset: { kind: 'buff', key: '215520' },
+    assets: [{ kind: 'buff', key: '215520' }],
     body: [[{ type: 'text', text: '攻击所造成的伤害降低' }]],
     origin: 'catalog',
   })
@@ -104,7 +104,7 @@ test('手工词条可以补充已有词条、关联素材并引用其他词条',
   ])
 
   const entity = entries.find((entry) => entry.id === 'entity:061712')
-  assert.deepEqual(entity?.asset, { kind: 'entity', key: '061712' })
+  assert.deepEqual(entity?.assets, [{ kind: 'entity', key: '061712' }])
   assert.equal(entity?.origin, 'authored')
 
   const index = createEntryIndex(entries)
@@ -147,13 +147,13 @@ test('缺少标题、未知素材或素材与标识不一致的草稿会被拒�
       {
         id: 'concept:unknown-asset',
         title: '未知素材',
-        asset: { kind: 'buff', key: '999' },
+        assets: [{ kind: 'buff', key: '999' }],
         body: [paragraph(text('说明'))],
       },
       {
         id: 'buff:215520',
         title: '错配素材',
-        asset: { kind: 'job', key: 'pld' },
+        assets: [{ kind: 'job', key: 'pld' }],
         body: [paragraph(text('说明'))],
       },
     ],
@@ -225,6 +225,95 @@ test('引用不存在的词条会报告未解析引用，但词条本体仍保�
         issue.code === 'unresolved-ref' &&
         issue.entryId === 'concept:x' &&
         issue.target === 'concept:missing',
+    ),
+  )
+})
+
+test('没有说明的 indicator 素材不自动生成空占位词条，但有说明或手工补充时仍可正常生成并关联素材', () => {
+  const indicatorAssets: Asset[] = [
+    makeAsset({ kind: 'indicator', key: 'empty-mark', name: '分摊' }),
+    makeAsset({ kind: 'indicator', key: 'described-mark', name: '特殊标记', description: '带说明的标记' }),
+    makeAsset({ kind: 'indicator', key: 'overridden-mark', name: '可覆盖标记' }),
+  ]
+
+  const { entries, issues } = compileEntries({
+    assets: indicatorAssets,
+    drafts: [
+      { id: 'concept:shared-damage', title: '分摊', body: [paragraph(text('多人集合分摊。'))] },
+      { id: 'indicator:overridden-mark', body: [paragraph(text('手工补充说明。'))] },
+    ],
+  })
+
+  assert.deepEqual(issues, [])
+  assert.equal(entries.some((entry) => entry.id === 'indicator:empty-mark'), false)
+  assert.equal(entries.find((entry) => entry.id === 'indicator:described-mark')?.origin, 'catalog')
+  const overridden = entries.find((entry) => entry.id === 'indicator:overridden-mark')
+  assert.equal(overridden?.origin, 'authored')
+  assert.equal(overridden?.title, '可覆盖标记')
+  assert.deepEqual(overridden?.assets, [{ kind: 'indicator', key: 'overridden-mark' }])
+})
+
+test('多对一 assets 绑定自动抑制被覆盖素材的 catalog 占位词条，并由 createEntryIndex 统一映射', () => {
+  const pairAssets: Asset[] = [
+    makeAsset({ kind: 'job', key: 'dps', name: 'D' }),
+    makeAsset({ kind: 'role', key: 'dps', name: 'D' }),
+    makeAsset({ kind: 'indicator', key: 'stack', name: '分摊' }),
+  ]
+
+  const { entries, issues } = compileEntries({
+    assets: pairAssets,
+    drafts: [
+      {
+        id: 'job:dps',
+        assets: [
+          { kind: 'job', key: 'dps' },
+          { kind: 'role', key: 'dps' },
+        ],
+      },
+      {
+        id: 'concept:shared-damage',
+        title: '分摊',
+        assets: [{ kind: 'indicator', key: 'stack' }],
+        body: [paragraph(text('多人集合分摊。'))],
+      },
+    ],
+  })
+
+  assert.deepEqual(issues, [])
+  assert.equal(entries.length, 2)
+  assert.equal(entries.some((entry) => entry.id === 'role:dps'), false)
+  assert.equal(entries.some((entry) => entry.id === 'indicator:stack'), false)
+
+  const index = createEntryIndex(entries)
+  assert.equal(index.get('job:dps')?.id, 'job:dps')
+  assert.equal(index.get('role:dps')?.id, 'job:dps')
+  assert.equal(index.get('indicator:stack')?.id, 'concept:shared-damage')
+
+  // 同一素材被两条词条同时绑定时报错 asset-conflict
+  const conflict = compileEntries({
+    assets: pairAssets,
+    drafts: [
+      {
+        id: 'job:dps',
+        assets: [
+          { kind: 'job', key: 'dps' },
+          { kind: 'role', key: 'dps' },
+        ],
+      },
+      {
+        id: 'concept:another-dps',
+        title: '进攻职能',
+        assets: [{ kind: 'role', key: 'dps' }],
+        body: [paragraph(text('说明。'))],
+      },
+    ],
+  })
+  assert.ok(
+    conflict.issues.some(
+      (issue) =>
+        issue.severity === 'error' &&
+        issue.code === 'asset-conflict' &&
+        issue.target === 'role:dps',
     ),
   )
 })

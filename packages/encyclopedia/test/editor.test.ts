@@ -38,15 +38,15 @@ async function withServer(run: (baseUrl: string, entriesRoot: string) => Promise
 
 test('编辑器服务提供词条数据、静态页面并校验草稿', async () => {
   await withServer(async (baseUrl, entriesRoot) => {
-    assert.equal(readAuthoredEntryFiles(entriesRoot).length, 22)
+    assert.equal(readAuthoredEntryFiles(entriesRoot).length, 29)
     assert.equal(fs.existsSync(path.join(entriesRoot, 'authored-entries.json')), false)
 
     const dataResponse = await fetch(`${baseUrl}/api/data`)
     assert.equal(dataResponse.status, 200)
     const data = (await dataResponse.json()) as EditorData
-    assert.equal(data.drafts.length, 22)
-    assert.equal(data.entries.length, 150)
-    assert.equal(data.catalogEntries.length, 131)
+    assert.equal(data.drafts.length, 29)
+    assert.equal(data.entries.length, 124)
+    assert.equal(data.catalogEntries.length, 110)
     assert.equal(data.issues.length, 0)
     assert.equal(data.sourceFile, 'data/encyclopedia/')
     assert.equal(data.drafts.find((draft) => draft.id === 'buff:215020')?.body !== undefined, true)
@@ -74,6 +74,22 @@ test('编辑器服务提供词条数据、静态页面并校验草稿', async ()
     assert.equal(missing.status, 200)
     const missingBody = (await missing.json()) as { issues: EntryIssue[] }
     assert(missingBody.issues.some((issue) => issue.code === 'unresolved-ref'))
+
+    const dupTerm = await fetch(`${baseUrl}/api/validate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ drafts: [{ id: 'concept:dup-dmg', title: '伤害降低', body: [[{ type: 'text', text: '测试' }]] }] }),
+    })
+    assert.equal(dupTerm.status, 200)
+    const dupTermBody = (await dupTerm.json()) as { issues: EntryIssue[] }
+    assert(
+      dupTermBody.issues.some(
+        (issue) =>
+          issue.severity === 'warning' &&
+          issue.code === 'duplicate-term' &&
+          issue.entryId === 'concept:dup-dmg',
+      ),
+    )
   })
 })
 
@@ -97,7 +113,7 @@ test('编辑器服务按单条文件保存、拒绝非法修改并可删除手�
     const savedFile = path.join(entriesRoot, 'entries/concept/editor-smoke.json')
     assert.equal(fs.existsSync(savedFile), true)
     assert.equal((JSON.parse(fs.readFileSync(savedFile, 'utf8')) as EntryDraft).id, draft.id)
-    assert.equal(readAuthoredEntries(entriesRoot).length, 23)
+    assert.equal(readAuthoredEntries(entriesRoot).length, 30)
     assert(readAuthoredEntries(entriesRoot).some((entry) => entry.id === draft.id))
 
     const broken = { ...draft, id: 'concept:editor-broken', title: '坏引用', body: [[{ type: 'ref', target: 'concept:missing' }]] }
@@ -109,7 +125,7 @@ test('编辑器服务按单条文件保存、拒绝非法修改并可删除手�
     assert.equal(rejected.status, 422)
     const rejectedBody = (await rejected.json()) as { ok: boolean }
     assert.equal(rejectedBody.ok, false)
-    assert.equal(readAuthoredEntries(entriesRoot).length, 23)
+    assert.equal(readAuthoredEntries(entriesRoot).length, 30)
     assert.equal(fs.existsSync(path.join(entriesRoot, 'entries/concept/editor-broken.json')), false)
     assert(!readAuthoredEntries(entriesRoot).some((entry) => entry.id === broken.id))
 
@@ -119,7 +135,7 @@ test('编辑器服务按单条文件保存、拒绝非法修改并可删除手�
     assert.equal(removed.ok, true)
     assert(!removed.drafts.some((entry) => entry.id === draft.id))
     assert.equal(fs.existsSync(savedFile), false)
-    assert.equal(readAuthoredEntries(entriesRoot).length, 22)
+    assert.equal(readAuthoredEntries(entriesRoot).length, 29)
     assert.equal((await fetch(`${baseUrl}/api/entry?id=missing`, { method: 'DELETE' })).status, 404)
     assert.equal((await fetch(`${baseUrl}/api/nope`)).status, 404)
   })
@@ -142,6 +158,6 @@ test('编辑器服务覆盖素材词条时留在 overrides 目录', async () => 
     assert.equal(saved.drafts.find((draft) => draft.id === updated.id)?.title, updated.title)
     assert.equal(fs.existsSync(path.join(entriesRoot, 'overrides/buff/215020.json')), true)
     assert.equal(fs.existsSync(path.join(entriesRoot, 'entries/buff/215020.json')), false)
-    assert.equal(readAuthoredEntries(entriesRoot).length, 22)
+    assert.equal(readAuthoredEntries(entriesRoot).length, 29)
   })
 })

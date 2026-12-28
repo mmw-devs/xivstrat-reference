@@ -1,0 +1,13 @@
+{
+  "id": "job:ranged",
+  "assets": [
+    {
+      "kind": "job",
+      "key": "ranged"
+    },
+    {
+      "kind": "role",
+      "key": "ranged"
+    }
+  ]
+}

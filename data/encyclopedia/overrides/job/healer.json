@@ -1,0 +1,20 @@
+{
+  "id": "job:healer",
+  "aliases": [
+    "治疗职能"
+  ],
+  "assets": [
+    {
+      "kind": "job",
+      "key": "healer"
+    },
+    {
+      "kind": "role",
+      "key": "healer"
+    }
+  ],
+  "body": [],
+  "related": [
+    "job:tank"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "concept:aoe",
+  "title": "范围伤害",
+  "aliases": [
+    "AoE"
+  ],
+  "body": [
+    [
+      {
+        "type": "text",
+        "text": "对范围内的目标造成伤害。独立出现时一般指覆盖整个场地范围的伤害。"
+      }
+    ]
+  ],
+  "related": [
+    "concept:damage-taken"
+  ]
+}
