@@ -14,9 +14,9 @@ if (!version) throw new Error('packages/game-assets/package.json 缺少 version'
 const referenceRegistryFile = path.join(repoRoot, 'packages', 'game-assets', 'dist', 'registry.json')
 const referenceMigrationFile = path.join(repoRoot, 'releases', `v${version}`, 'migration.json')
 const outFile = path.join(repoRoot, 'release-manifest.json')
-const tag = process.env.GITHUB_REF_NAME?.trim()
+const tag = (process.env.RELEASE_TAG ?? process.env.GITHUB_REF_NAME)?.trim()
 
-if (!tag) throw new Error('缺少 GITHUB_REF_NAME，无法写入发布标签')
+if (!tag) throw new Error('缺少 RELEASE_TAG 或 GITHUB_REF_NAME，无法写入发布标签')
 if (tag !== `v${version}`) {
   throw new Error(`发布标签 ${tag} 与素材包版本 v${version} 不一致`)
 }
