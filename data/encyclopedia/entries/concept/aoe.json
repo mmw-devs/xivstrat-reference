@@ -13,6 +13,7 @@
     ]
   ],
   "related": [
-    "concept:damage-taken"
+    "concept:damage-taken",
+    "concept:shared-damage"
   ]
 }
