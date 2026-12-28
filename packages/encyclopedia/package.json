@@ -10,7 +10,7 @@
     }
   },
   "dependencies": {
-    "@mmw-devs/xivstrat-reference": "0.4.1"
+    "@mmw-devs/xivstrat-reference": "0.4.2"
   },
   "scripts": {
     "check": "node --import tsx scripts/check.ts",
