@@ -2,6 +2,7 @@
   "key": "waymark-b",
   "name": "场地标点 B",
   "icons": [
+    "https://plan.xivstrat.cn/marker/waymark_b.png",
     "indicator/waymark-b.webp"
   ],
   "status": "active",
