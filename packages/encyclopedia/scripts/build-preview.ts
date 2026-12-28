@@ -70,8 +70,8 @@ export function renderEncyclopediaPage(): string {
       if (list.length === 0) return ''
       const rows = list
         .map((entry) => {
-          const asset = entry.asset
-            ? `<div class="meta">素材：<code>${esc(entry.asset.kind)}:${esc(entry.asset.key)}</code></div>`
+          const asset = entry.assets.length > 0
+            ? `<div class="meta">素材：${entry.assets.map((item) => `<code>${esc(item.kind)}:${esc(item.key)}</code>`).join('、')}</div>`
             : ''
           const aliases = entry.aliases.length > 0
             ? `<div class="meta">别名：${entry.aliases.map((alias) => esc(alias)).join('、')}</div>`

@@ -30,13 +30,13 @@ export type EntryOrigin = 'catalog' | 'authored'
 /**
  * 手工维护的词条草稿。
  * 如果 id 与素材目录生成的基础词条相同（例如 `buff:215520`），就是给那条词条补充或覆盖内容；
- * 否则会生成一条独立词条。asset 可省略，此时会自动按 id 关联同名素材。
+ * 否则会生成一条独立词条。assets 为 0..N 个关联素材，顺序即优先级（assets[0] 为主展示图标）。
  */
 export interface EntryDraft {
   readonly id: string
   readonly title?: string
   readonly aliases?: readonly string[]
-  readonly asset?: AssetRef
+  readonly assets?: readonly AssetRef[]
   readonly body?: readonly Paragraph[]
   readonly related?: readonly string[]
 }
@@ -46,7 +46,7 @@ export interface Entry {
   readonly id: string
   readonly title: string
   readonly aliases: readonly string[]
-  readonly asset?: AssetRef
+  readonly assets: readonly AssetRef[]
   readonly body: readonly Paragraph[]
   readonly related?: readonly string[]
   readonly origin: EntryOrigin
@@ -60,6 +60,7 @@ export type EntryIssueCode =
   | 'missing-title'
   | 'unknown-asset'
   | 'asset-mismatch'
+  | 'asset-conflict'
   | 'invalid-node'
   | 'empty-text'
   | 'invalid-ref'
@@ -92,7 +93,7 @@ export interface CompileResult {
  * entries 中的 RefNode 通过 id 关联，显示文字取 label，缺省取目标词条 title。
  */
 export interface CompiledEncyclopediaData {
-  readonly formatVersion: 1
+  readonly formatVersion: 2
   readonly generator: string
   readonly entries: readonly Entry[]
 }

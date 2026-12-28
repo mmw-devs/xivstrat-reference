@@ -1,0 +1,17 @@
+{
+  "id": "job:tank",
+  "aliases": [
+    "防护职能"
+  ],
+  "assets": [
+    {
+      "kind": "job",
+      "key": "tank"
+    },
+    {
+      "kind": "role",
+      "key": "tank"
+    }
+  ],
+  "body": []
+}

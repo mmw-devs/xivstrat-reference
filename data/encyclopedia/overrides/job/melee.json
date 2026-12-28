@@ -1,0 +1,13 @@
+{
+  "id": "job:melee",
+  "assets": [
+    {
+      "kind": "job",
+      "key": "melee"
+    },
+    {
+      "kind": "role",
+      "key": "melee"
+    }
+  ]
+}

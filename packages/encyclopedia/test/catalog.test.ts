@@ -39,7 +39,7 @@ test('状态 215520 的基础词条保留目录里的名称与说明', () => {
   assert.ok(entry)
   assert.equal(entry.title, '伤害降低')
   assert.equal(entry.origin, 'catalog')
-  assert.deepEqual(entry.asset, { kind: 'buff', key: '215520' })
+  assert.deepEqual(entry.assets, [{ kind: 'buff', key: '215520' }])
   assert.deepEqual(entry.body, [[{ type: 'text', text: '攻击所造成的伤害降低' }]])
 })
 

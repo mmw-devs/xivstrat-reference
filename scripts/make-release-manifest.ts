@@ -32,8 +32,8 @@ if (!fs.existsSync(referenceMigrationFile)) {
 
 const bytes = fs.readFileSync(dataFile)
 const data = JSON.parse(bytes.toString('utf8')) as { formatVersion?: unknown; entries?: unknown }
-if (data.formatVersion !== 1 || !Array.isArray(data.entries)) {
-  throw new Error('百科数据格式不符合预期：需要 formatVersion 1 与 entries 数组')
+if (data.formatVersion !== 2 || !Array.isArray(data.entries)) {
+  throw new Error('百科数据格式不符合预期：需要 formatVersion 2 与 entries 数组')
 }
 
 const registryBytes = fs.readFileSync(referenceRegistryFile)

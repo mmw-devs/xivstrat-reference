@@ -99,8 +99,17 @@ function cleanDraft(draft) {
   if (Array.isArray(draft.aliases)) {
     result.aliases = [...new Set(draft.aliases.map((alias) => String(alias).trim()).filter(Boolean))]
   }
-  if (draft.asset && typeof draft.asset === 'object') {
-    result.asset = { kind: draft.asset.kind, key: draft.asset.key }
+  if (Array.isArray(draft.assets)) {
+    const seen = new Set()
+    const cleaned = []
+    for (const item of draft.assets) {
+      if (!item || typeof item !== 'object' || !item.kind || !item.key) continue
+      const key = `${item.kind}:${item.key}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      cleaned.push({ kind: item.kind, key: item.key })
+    }
+    if (cleaned.length > 0) result.assets = cleaned
   }
   if (draft.body !== undefined) result.body = clone(draft.body)
   if (Array.isArray(draft.related)) {
@@ -144,10 +153,24 @@ function markDirty() {
   scheduleValidation()
 }
 
+const GROUP_LABELS = {
+  concept: '独立概念',
+  ...KIND_LABELS,
+}
+
+function entryNamespace(id) {
+  const index = String(id ?? '').indexOf(':')
+  return index > 0 ? id.slice(0, index) : 'other'
+}
+
+function activeIssues() {
+  return state.dirty || state.isNew ? state.validationIssues : state.issues
+}
+
 function getVisibleEntries() {
   const query = state.query.trim().toLowerCase()
   const issueIds = new Map()
-  for (const issue of state.issues) {
+  for (const issue of activeIssues()) {
     if (!issue.entryId) continue
     const current = issueIds.get(issue.entryId)
     if (current === 'error') continue
@@ -167,7 +190,7 @@ function getVisibleEntries() {
 
 function issueMap() {
   const map = new Map()
-  for (const issue of state.issues) {
+  for (const issue of activeIssues()) {
     if (!issue.entryId) continue
     if (issue.severity === 'error') map.set(issue.entryId, 'error')
     else if (!map.has(issue.entryId)) map.set(issue.entryId, 'warning')
@@ -178,6 +201,7 @@ function issueMap() {
 function renderList() {
   const issueSeverity = issueMap()
   const visible = getVisibleEntries()
+  const query = state.query.trim().toLowerCase()
   const authored = state.entries.filter((entry) => entry.origin === 'authored').length
   const catalog = state.entries.length - authored
   const issueCount = [...issueSeverity.keys()].length
@@ -189,6 +213,8 @@ function renderList() {
     if (target) target.textContent = String(counts[filter])
   }
   $('#clear-search').hidden = state.query === ''
+  const searchKbd = $('#search-kbd')
+  if (searchKbd) searchKbd.hidden = state.query !== ''
   $('#entry-count').textContent = state.query
     ? `匹配 ${visible.length} / ${state.entries.length} 条词条`
     : `共 ${state.entries.length} 条词条`
@@ -198,21 +224,48 @@ function renderList() {
     list.innerHTML = '<li class="issue-empty">没有匹配的词条。</li>'
     return
   }
-  list.innerHTML = visible
-    .map((entry) => {
-      const severity = issueSeverity.get(entry.id)
-      const dirtyBadge = state.selectedId === entry.id && state.dirty ? '<span class="badge dirty">未保存</span>' : ''
-      return `<li class="entry-item">
-        <button type="button" class="entry-button ${state.selectedId === entry.id ? 'is-active' : ''}" data-entry-id="${escapeHtml(entry.id)}">
-          <div class="entry-main">
-            ${severity ? `<span class="issue-dot ${severity}" title="存在校验问题"></span>` : ''}
-            <span class="entry-title">${escapeHtml(entry.title || '（无标题）')}</span>
-            ${dirtyBadge}
-            <span class="badge ${entry.origin}">${entry.origin === 'authored' ? '手工' : '素材'}</span>
-          </div>
-          <div class="entry-id">${escapeHtml(entry.id)}</div>
-        </button>
-      </li>`
+
+  const groups = new Map()
+  for (const entry of visible) {
+    const ns = entryNamespace(entry.id)
+    if (!groups.has(ns)) groups.set(ns, [])
+    groups.get(ns).push(entry)
+  }
+  const orderedKeys = [
+    ...KIND_ORDER.filter((key) => groups.has(key)),
+    ...[...groups.keys()].filter((key) => !KIND_ORDER.includes(key)).sort(),
+  ]
+
+  list.innerHTML = orderedKeys
+    .map((ns) => {
+      const items = groups.get(ns)
+      const label = GROUP_LABELS[ns] ?? ns
+      const header = `<li class="entry-group-header"><span>${escapeHtml(label)}</span><span class="entry-group-count">${items.length}</span></li>`
+      const rows = items
+        .map((entry) => {
+          const severity = issueSeverity.get(entry.id)
+          const dirtyBadge = state.selectedId === entry.id && state.dirty ? '<span class="badge dirty">未保存</span>' : ''
+          const aliasHit =
+            query &&
+            !String(entry.title ?? '').toLowerCase().includes(query) &&
+            !entry.id.toLowerCase().includes(query)
+              ? (entry.aliases ?? []).find((alias) => alias.toLowerCase().includes(query))
+              : undefined
+          return `<li class="entry-item">
+            <button type="button" class="entry-button ${state.selectedId === entry.id ? 'is-active' : ''}" data-entry-id="${escapeHtml(entry.id)}">
+              <div class="entry-main">
+                ${severity ? `<span class="issue-dot ${severity}" title="${severity === 'error' ? '存在校验错误' : '存在校验提醒'}"></span>` : ''}
+                <span class="entry-title">${escapeHtml(entry.title || '（无标题）')}</span>
+                ${dirtyBadge}
+                <span class="badge ${entry.origin}">${entry.origin === 'authored' ? '手工' : '素材'}</span>
+              </div>
+              <div class="entry-id">${escapeHtml(entry.id)}</div>
+              ${aliasHit ? `<div class="entry-alias-hit">匹配别名：${escapeHtml(aliasHit)}</div>` : ''}
+            </button>
+          </li>`
+        })
+        .join('')
+      return `${header}${rows}`
     })
     .join('')
 }
@@ -245,6 +298,34 @@ function updateHeader() {
   discardBtn.disabled = !state.dirty || state.saving
 }
 
+function renderEntryIssuesBanner() {
+  const container = $('#entry-issues-banner')
+  if (!container) return
+  const currentId = state.working?.id
+  if (!currentId) {
+    container.hidden = true
+    container.innerHTML = ''
+    return
+  }
+  const relevant = state.validationIssues
+    .filter((issue) => issue.entryId === currentId)
+    .sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1))
+  if (relevant.length === 0) {
+    container.hidden = true
+    container.innerHTML = ''
+    return
+  }
+  container.hidden = false
+  container.innerHTML = relevant
+    .map(
+      (issue) => `<div class="entry-issue-banner-item ${issue.severity}" role="${issue.severity === 'error' ? 'alert' : 'status'}">
+        <span class="issue-code">${escapeHtml(issue.code)}</span>
+        <span>${escapeHtml(issue.message)}</span>
+      </div>`,
+    )
+    .join('')
+}
+
 function renderIssues() {
   const list = $('#issue-list')
   const badge = $('#validation-state')
@@ -264,6 +345,8 @@ function renderIssues() {
     badge.className = 'badge authored'
   }
 
+  renderEntryIssuesBanner()
+
   if (state.validationIssues.length === 0) {
     list.innerHTML = '<li class="issue-empty">没有发现问题。</li>'
     return
@@ -273,12 +356,19 @@ function renderIssues() {
     return (a.entryId ?? '').localeCompare(b.entryId ?? '')
   })
   list.innerHTML = sorted
-    .map(
-      (issue) => `<li class="issue-item ${issue.severity}">
+    .map((issue) => {
+      const canJump = Boolean(issue.entryId && state.entryById.has(issue.entryId))
+      if (canJump) {
+        return `<li><button type="button" class="issue-item is-clickable ${issue.severity}" data-jump-entry="${escapeHtml(issue.entryId)}" title="点击跳转到 ${escapeHtml(issue.entryId)}">
+          <span class="issue-code">${escapeHtml(issue.code)}</span>
+          <span><code>${escapeHtml(issue.entryId)}</code> · ${escapeHtml(issue.message)}</span>
+        </button></li>`
+      }
+      return `<li class="issue-item ${issue.severity}">
         <span class="issue-code">${escapeHtml(issue.code)}</span>
         <span>${issue.entryId ? `<code>${escapeHtml(issue.entryId)}</code> · ` : ''}${escapeHtml(issue.message)}</span>
-      </li>`,
-    )
+      </li>`
+    })
     .join('')
 }
 
@@ -288,8 +378,9 @@ function renderResolvedNodes(nodes, indexMap) {
       if (node?.type === 'text') return escapeHtml(node.text ?? '')
       if (node?.type === 'ref') {
         const target = indexMap.get(node.target)
-        const title = target?.title ?? node.label ?? node.target
-        return `<span class="preview-card__inline-ref">${escapeHtml(title)}</span>`
+        const label = typeof node.label === 'string' && node.label.trim() !== '' ? node.label : undefined
+        const title = label ?? target?.title ?? node.target
+        return `<span class="preview-card__inline-ref" title="${escapeHtml(node.target)}">${escapeHtml(title)}</span>`
       }
       return ''
     })
@@ -331,14 +422,17 @@ function buildPreviewEntry() {
       ? state.working.related
       : compiled?.related ?? saved?.related ?? []
   const title = state.working.title ?? base?.title ?? compiled?.title ?? saved?.title ?? ''
-  const asset = state.working.asset ?? base?.asset ?? compiled?.asset ?? saved?.asset
+  const assets =
+    state.working.assets !== undefined
+      ? state.working.assets
+      : base?.assets ?? compiled?.assets ?? saved?.assets ?? []
   return {
     id,
     title,
     aliases,
     body,
     related,
-    ...(asset ? { asset } : {}),
+    assets,
   }
 }
 
@@ -361,7 +455,7 @@ function backReferencesFor(entryId) {
   return result
 }
 
-function renderBackrefsSection(entryId) {
+function renderBackrefsContent(entryId) {
   const backrefs = backReferencesFor(entryId)
   const listHtml =
     backrefs.length === 0
@@ -380,13 +474,31 @@ function renderBackrefsSection(entryId) {
             </button></li>`
           })
           .join('')}</ul>`
-  return `<div class="form-section" style="padding:14px 16px">
+  return { count: backrefs.length, listHtml, backrefs }
+}
+
+function renderBackrefsSection(entryId) {
+  const { count, backrefs } = renderBackrefsContent(entryId)
+  const chips =
+    backrefs.length === 0
+      ? '<span class="muted muted-note">暂无关联词条。</span>'
+      : backrefs
+          .map(({ entry }) => {
+            const label = entry.title || entry.id
+            return `<span class="related-chip" title="${escapeHtml(entry.id)}">
+              <button type="button" class="related-chip-link" data-jump-entry="${escapeHtml(entry.id)}" title="点击跳转到 ${escapeHtml(entry.id)}">
+                <span class="related-chip__label">${escapeHtml(label)}</span>
+                <code>${escapeHtml(entry.id)}</code>
+              </button>
+            </span>`
+          })
+          .join('')
+  return `<div class="form-section form-section--compact">
       <div class="section-heading">
-        <h3>反向引用（被哪些词条引用）</h3>
-        <span class="badge muted">${backrefs.length} 条</span>
+        <h3>关联词条</h3>
+        <span class="badge muted">${count} 条</span>
       </div>
-      <p class="section-note">由构建与渲染自动推导，无需手工双边维护；点击可跳转到对应词条。</p>
-      ${listHtml}
+      <div class="related-list">${chips}</div>
     </div>`
 }
 
@@ -492,8 +604,8 @@ function renderCatalogView() {
   const aliasText = entry.aliases?.length
     ? `<div class="field"><span class="field-label">别名</span><div class="readonly-box">${escapeHtml(entry.aliases.join('、'))}</div></div>`
     : ''
-  const assetText = entry.asset
-    ? `<div class="field"><span class="field-label">关联素材</span><div class="readonly-box"><code>${escapeHtml(entry.asset.kind)}:${escapeHtml(entry.asset.key)}</code></div></div>`
+  const assetText = entry.assets?.length
+    ? `<div class="field"><span class="field-label">关联素材</span><div class="readonly-box">${entry.assets.map((item, idx) => `<code>${escapeHtml(item.kind)}:${escapeHtml(item.key)}</code>${idx === 0 && entry.assets.length > 1 ? ' <span class="badge">主</span>' : ''}`).join('、')}</div></div>`
     : ''
   $('#editor-content').innerHTML = `<div class="editor-header">
       <div>
@@ -593,68 +705,94 @@ function renderEditor() {
       <div class="field-hint">${base ? '留空或点击“恢复继承”时沿用素材目录标题；填写后只覆盖本词条标题。' : '独立词条必须填写标题。'}</div>
     </div>`
 
-  const assetField = base
-    ? `<div class="field">
-        <span class="field-label">关联素材</span>
-        <div class="readonly-box">${base.asset ? `<code>${escapeHtml(base.asset.kind)}:${escapeHtml(base.asset.key)}</code>` : '无'}（由素材目录基础词条自动关联）</div>
-      </div>`
-    : (() => {
-        const currentAsset = state.working.asset ? `${state.working.asset.kind}:${state.working.asset.key}` : ''
-        const optionsByKind = new Map()
-        for (const asset of state.assets) {
-          if (!optionsByKind.has(asset.kind)) optionsByKind.set(asset.kind, [])
-          optionsByKind.get(asset.kind).push(asset)
-        }
-        const groups = KIND_ORDER.filter((kind) => optionsByKind.has(kind))
-          .map((kind) => {
-            const options = optionsByKind
-              .get(kind)
-              .map((asset) => {
-                const value = `${asset.kind}:${asset.key}`
-                const name = asset.name || '（无名称）'
-                return `<option value="${escapeHtml(value)}" ${currentAsset === value ? 'selected' : ''}>${escapeHtml(name)} · ${escapeHtml(value)}</option>`
-              })
-              .join('')
-            return `<optgroup label="${escapeHtml(KIND_LABELS[kind] ?? kind)}">${options}</optgroup>`
+  const currentAssets =
+    state.working.assets !== undefined
+      ? state.working.assets
+      : base?.assets ?? []
+  const selfAssetKey = base ? base.id : null
+  const assetChips =
+    currentAssets.length > 0
+      ? currentAssets
+          .map((item, index) => {
+            const value = `${item.kind}:${item.key}`
+            const matched = state.assets.find((asset) => asset.kind === item.kind && asset.key === item.key)
+            const isSelf = selfAssetKey === value
+            const broken = !matched ? ' is-broken' : ''
+            const label = matched?.name || value
+            const primaryBadge = index === 0 ? '<span class="badge authored">主</span>' : ''
+            const removeBtn = isSelf
+              ? ''
+              : `<button type="button" data-remove-asset="${escapeHtml(value)}" aria-label="移除素材 ${escapeHtml(value)}">×</button>`
+            const promoteBtn =
+              index > 0
+                ? `<button type="button" class="chip-promote" data-promote-asset="${escapeHtml(value)}" title="设为主展示素材">↑</button>`
+                : ''
+            return `<span class="related-chip${broken}" title="${escapeHtml(value)}">
+              ${primaryBadge}
+              <span class="related-chip__label">${escapeHtml(label)}</span>
+              <code>${escapeHtml(value)}</code>
+              ${promoteBtn}${removeBtn}
+            </span>`
           })
           .join('')
-        return `<div class="field">
-          <label for="field-asset">关联素材（可选）</label>
-          <select id="field-asset">
-            <option value="">不关联素材</option>
-            ${groups}
-          </select>
-          <div class="field-hint">独立概念通常可以留空；id 与素材标识相同时会自动关联。</div>
-        </div>`
-      })()
+      : '<span class="muted muted-note">暂未关联素材。</span>'
+
+  const assetField = `<div class="field">
+      <div class="section-heading">
+        <span class="field-label" style="margin:0">关联素材（assets）</span>
+        <button id="add-asset-btn" class="btn small" type="button">＋ 选择关联素材</button>
+      </div>
+      <div class="related-list" id="asset-list">${assetChips}</div>
+      <div class="field-hint">支持 1 对多绑定：列表第 1 项为主展示图标，所有列出的素材共用本词条解释。${base ? `本词条自身对应的 <code>${escapeHtml(base.id)}</code> 会自动保留。` : ''}</div>
+    </div>`
 
   const relatedIds = Array.isArray(state.working.related) ? state.working.related : []
+  const backrefData = state.isNew ? { count: 0, backrefs: [] } : renderBackrefsContent(state.working.id)
+  const allRelatedIds = []
+  const seenRelatedIds = new Set()
+  for (const id of relatedIds) {
+    if (seenRelatedIds.has(id)) continue
+    seenRelatedIds.add(id)
+    allRelatedIds.push(id)
+  }
+  for (const item of backrefData.backrefs) {
+    if (seenRelatedIds.has(item.entry.id)) continue
+    seenRelatedIds.add(item.entry.id)
+    allRelatedIds.push(item.entry.id)
+  }
+  const backrefMap = new Map(backrefData.backrefs.map((item) => [item.entry.id, item]))
   const relatedChips =
-    relatedIds.length > 0
-      ? relatedIds
+    allRelatedIds.length > 0
+      ? allRelatedIds
           .map((targetId) => {
             const target = state.entryById.get(targetId) ?? state.previewEntries.find((item) => item.id === targetId)
             const broken = !target ? ' is-broken' : ''
             const label = target?.title || targetId
+            const backref = backrefMap.get(targetId)
+            const isBodyRefOnly = !relatedIds.includes(targetId) && backref && !backref.sources.includes('related')
+            const removeBtn = isBodyRefOnly
+              ? ''
+              : `<button type="button" class="chip-remove" data-remove-related="${escapeHtml(targetId)}" aria-label="移除关联 ${escapeHtml(label)}">×</button>`
             return `<span class="related-chip${broken}" title="${escapeHtml(targetId)}">
-              <span class="related-chip__label">${escapeHtml(label)}</span>
-              <code>${escapeHtml(targetId)}</code>
-              <button type="button" data-remove-related="${escapeHtml(targetId)}" aria-label="移除关联 ${escapeHtml(label)}">×</button>
+              <button type="button" class="related-chip-link" data-jump-entry="${escapeHtml(targetId)}" title="点击跳转到 ${escapeHtml(targetId)}">
+                <span class="related-chip__label">${escapeHtml(label)}</span>
+                <code>${escapeHtml(targetId)}</code>
+              </button>
+              ${removeBtn}
             </span>`
           })
           .join('')
-      : '<span class="muted" style="font-size:12px">暂无显式关联词条。</span>'
+      : '<span class="muted muted-note">暂无关联词条。</span>'
 
-  const relatedField = `<div class="form-section" style="padding:14px 16px">
+  const relatedField = `<div class="form-section form-section--compact">
       <div class="section-heading">
-        <h3>关联词条（related）</h3>
+        <h3>关联词条</h3>
         <button id="add-related-btn" class="btn small" type="button">＋ 选择关联词条</button>
       </div>
-      <p class="section-note">只放显式关联词条 ID，不含展示前缀或标点；无需在正文中手写“相关概念：……”段落，也不允许指向自身。</p>
       <div class="related-list" id="related-list">${relatedChips}</div>
     </div>`
 
-  const bodyField = `<div class="form-section" style="padding:14px 16px">
+  const bodyField = `<div class="form-section form-section--compact">
       <div class="section-heading"><h3>正文</h3></div>
       <div id="body-container"></div>
       <p class="muted tip">正文<strong>只放解释正文</strong>；仅当句子内部需要跳转时使用行内引用，不要新建“相关概念：……”独立段落（请使用上方“关联词条”选择器）。保存只写入 data/encyclopedia 下的单个词条文件。</p>
@@ -664,10 +802,11 @@ function renderEditor() {
       <div>
         <h2>${heading}</h2>
         <div class="editor-subtitle">${escapeHtml(state.working.id || '尚未填写 ID')}</div>
-        <div class="inline-row" style="margin-top:8px">${originBadge}${state.dirty ? '<span class="badge dirty">未保存</span>' : ''}</div>
+        <div class="inline-row editor-meta-row">${originBadge}${state.dirty ? '<span class="badge dirty">未保存</span>' : ''}</div>
       </div>
       <div class="editor-actions">${deleteButton}</div>
     </div>
+    <div id="entry-issues-banner" class="entry-issues-banner" hidden></div>
     <div class="form-section">
       ${idField}
       ${titleField}
@@ -681,9 +820,8 @@ function renderEditor() {
       </div>
       ${assetField}
     </div>
-    ${relatedField}
     ${bodyField}
-    ${state.isNew ? '' : renderBackrefsSection(state.working.id)}`
+    ${relatedField}`
 
   bindForm()
   bindBackrefButtons()
@@ -777,27 +915,65 @@ function bindForm() {
     $('#alias-input')?.focus()
   })
 
-  const assetSelect = $('#field-asset')
-  if (assetSelect) {
-    assetSelect.addEventListener('change', () => {
-      if (!assetSelect.value) delete state.working.asset
-      else {
-        const [kind, ...rest] = assetSelect.value.split(':')
-        state.working.asset = { kind, key: rest.join(':') }
-      }
+  $('#add-asset-btn')?.addEventListener('click', openAssetModal)
+  $('#asset-list')?.addEventListener('click', (event) => {
+    const removeButton = event.target.closest('[data-remove-asset]')
+    if (removeButton) {
+      const value = removeButton.dataset.removeAsset
+      const base = currentBaseEntry()
+      const current = state.working.assets !== undefined ? [...state.working.assets] : [...(base?.assets ?? [])]
+      const next = current.filter((item) => `${item.kind}:${item.key}` !== value)
+      if (next.length > 0) state.working.assets = next
+      else delete state.working.assets
       markDirty()
-    })
-  }
+      renderEditor()
+      return
+    }
+    const promoteButton = event.target.closest('[data-promote-asset]')
+    if (promoteButton) {
+      const value = promoteButton.dataset.promoteAsset
+      const base = currentBaseEntry()
+      const current = state.working.assets !== undefined ? [...state.working.assets] : [...(base?.assets ?? [])]
+      const idx = current.findIndex((item) => `${item.kind}:${item.key}` === value)
+      if (idx > 0) {
+        const [item] = current.splice(idx, 1)
+        current.unshift(item)
+        state.working.assets = current
+        markDirty()
+        renderEditor()
+      }
+    }
+  })
 
   $('#add-related-btn')?.addEventListener('click', openRelatedModal)
-  $('#related-list')?.addEventListener('click', (event) => {
+  $('#related-list')?.addEventListener('click', async (event) => {
     const removeButton = event.target.closest('[data-remove-related]')
     if (!removeButton) return
     const targetId = removeButton.dataset.removeRelated
-    const next = (state.working.related ?? []).filter((id) => id !== targetId)
-    if (next.length > 0) state.working.related = next
-    else delete state.working.related
-    markDirty()
+    const hadLocal = (state.working.related ?? []).includes(targetId)
+    if (hadLocal) {
+      const next = (state.working.related ?? []).filter((id) => id !== targetId)
+      if (next.length > 0) state.working.related = next
+      else delete state.working.related
+      markDirty()
+    }
+    const otherDraft = state.draftById.get(targetId)
+    if (state.working.id && otherDraft && Array.isArray(otherDraft.related) && otherDraft.related.includes(state.working.id)) {
+      const updatedOther = cleanDraft({
+        ...otherDraft,
+        related: otherDraft.related.filter((id) => id !== state.working.id),
+      })
+      try {
+        const result = await api('/api/entry', {
+          method: 'PUT',
+          body: JSON.stringify({ draft: updatedOther }),
+        })
+        applyData(result)
+        toast(`已同时移除 ${targetId} 中的反向关联`)
+      } catch (error) {
+        toast(error.message, true)
+      }
+    }
     renderEditor()
   })
 
@@ -1074,6 +1250,79 @@ function openRefModal({ mode, p, n }) {
   renderModal()
 }
 
+function renderAssetTargets(query) {
+  const list = $('#ref-target-list')
+  if (!list) return
+  const normalized = query.trim().toLowerCase()
+  const base = currentBaseEntry()
+  const current = state.working?.assets !== undefined ? state.working.assets : base?.assets ?? []
+  const selected = new Set(current.map((item) => `${item.kind}:${item.key}`))
+  const selfAssetKey = base ? base.id : null
+
+  const filtered = state.assets.filter((asset) => {
+    const id = `${asset.kind}:${asset.key}`
+    if (!normalized) return true
+    return `${id} ${asset.name ?? ''}`.toLowerCase().includes(normalized)
+  })
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="issue-empty">没有匹配的素材。</p>'
+    return
+  }
+
+  const groups = new Map()
+  for (const asset of filtered) {
+    if (!groups.has(asset.kind)) groups.set(asset.kind, [])
+    groups.get(asset.kind).push(asset)
+  }
+  const ordered = KIND_ORDER.filter((kind) => groups.has(kind))
+  list.innerHTML = ordered
+    .map((kind) => {
+      const items = groups.get(kind)
+      const rows = items
+        .map((asset) => {
+          const id = `${asset.kind}:${asset.key}`
+          const isSelected = selected.has(id)
+          const isSelf = selfAssetKey === id
+          return `<button type="button" class="target-button${isSelected ? ' is-selected' : ''}" data-asset-target="${escapeHtml(id)}" ${isSelf ? 'disabled' : ''}>
+            <span>
+              <strong>${escapeHtml(asset.name || '（无名称）')}</strong>
+              <code>${escapeHtml(id)}</code>
+            </span>
+            <span class="badge ${isSelected ? 'authored' : 'catalog'}">${isSelf ? '自身' : isSelected ? '已关联' : escapeHtml(KIND_LABELS[kind] ?? kind)}</span>
+          </button>`
+        })
+        .join('')
+      return `<div class="target-group-title">${escapeHtml(KIND_LABELS[kind] ?? kind)}（${items.length}）</div>${rows}`
+    })
+    .join('')
+}
+
+function openAssetModal() {
+  state.modal = { type: 'assets' }
+  renderModal()
+}
+
+function toggleAssetTarget(assetId) {
+  if (!state.working) return
+  const base = currentBaseEntry()
+  if (base && assetId === base.id) return
+  const current = state.working.assets !== undefined ? [...state.working.assets] : [...(base?.assets ?? [])]
+  const index = current.findIndex((item) => `${item.kind}:${item.key}` === assetId)
+  if (index === -1) {
+    const colon = assetId.indexOf(':')
+    current.push({ kind: assetId.slice(0, colon), key: assetId.slice(colon + 1) })
+  } else {
+    current.splice(index, 1)
+  }
+  if (current.length > 0) state.working.assets = current
+  else delete state.working.assets
+  markDirty()
+  renderEditor()
+  const title = $('.modal-header h3')
+  if (title) title.textContent = `选择关联素材（已选 ${current.length} 个）`
+  renderAssetTargets($('#ref-search')?.value ?? '')
+}
+
 function renderModal() {
   const root = $('#modal-root')
   if (!state.modal) {
@@ -1081,6 +1330,31 @@ function renderModal() {
     return
   }
   const modal = state.modal
+  if (modal.type === 'assets') {
+    const base = currentBaseEntry()
+    const count = (state.working?.assets !== undefined ? state.working.assets : base?.assets ?? []).length
+    root.innerHTML = `<div class="modal-backdrop" data-modal-backdrop="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="选择关联素材">
+        <div class="modal-header">
+          <h3>选择关联素材（已选 ${count} 个）</h3>
+          <button type="button" class="icon-btn" data-close-modal="true" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="muted tip" style="margin:0 0 8px">点击即可添加或取消关联；所有关联素材将共用本词条解释。</p>
+          <input id="ref-search" type="search" placeholder="搜索素材名称或 ID" autocomplete="off" />
+          <div id="ref-target-list" class="target-list" style="margin-top:8px"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn primary small" data-close-modal="true">完成</button>
+        </div>
+      </div>
+    </div>`
+    renderAssetTargets('')
+    const search = $('#ref-search')
+    search.addEventListener('input', () => renderAssetTargets(search.value))
+    requestAnimationFrame(() => search.focus())
+    return
+  }
   if (modal.type === 'related') {
     const count = Array.isArray(state.working?.related) ? state.working.related.length : 0
     root.innerHTML = `<div class="modal-backdrop" data-modal-backdrop="true">
@@ -1257,6 +1531,7 @@ function scheduleValidation() {
       state.previewEntries = result.entries
       state.validationIssues = result.issues
       state.validationPending = false
+      renderList()
       renderPreview()
       renderIssues()
       updateHeader()
@@ -1444,6 +1719,10 @@ function bindGlobalEvents() {
     const button = event.target.closest('.entry-button')
     if (button) selectEntry(button.dataset.entryId)
   })
+  $('#issue-list').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-jump-entry]')
+    if (button) selectEntry(button.dataset.jumpEntry)
+  })
   $('#modal-root').addEventListener('click', (event) => {
     if (event.target.matches('[data-modal-backdrop]')) {
       closeModal()
@@ -1451,6 +1730,11 @@ function bindGlobalEvents() {
     }
     if (event.target.closest('[data-close-modal]')) {
       closeModal()
+      return
+    }
+    const assetTarget = event.target.closest('[data-asset-target]')
+    if (assetTarget) {
+      toggleAssetTarget(assetTarget.dataset.assetTarget)
       return
     }
     const target = event.target.closest('[data-target-id]')
@@ -1462,6 +1746,20 @@ function bindGlobalEvents() {
     } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
       event.preventDefault()
       if (!$('#save-btn').disabled) saveCurrent()
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault()
+      $('#search-input')?.focus()
+    } else if (
+      event.key === '/' &&
+      !state.modal &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName ?? '') &&
+      !document.activeElement?.isContentEditable
+    ) {
+      event.preventDefault()
+      $('#search-input')?.focus()
     }
   })
   window.addEventListener('beforeunload', (event) => {

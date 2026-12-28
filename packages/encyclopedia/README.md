@@ -18,7 +18,7 @@ interface Entry {
   id: string
   title: string
   aliases: readonly string[]
-  asset?: { kind: AssetKind; key: string } // 关联的素材，可省略
+  assets: readonly AssetRef[] // 关联的游戏素材（0..N，assets[0] 为主展示图标）
   body: readonly Paragraph[] // 正文，段落由文字节点和引用节点组成；仅在句子内部需要跳转时使用行内 ref
   related?: readonly string[] // 显式关联的词条 ID 列表（不含展示前缀或标点；反向引用自动推导）
   origin: 'catalog' | 'authored'
@@ -180,7 +180,7 @@ const resolved = resolveParagraph(entry.body[0], index)
 
 - `resolveParagraph` / `resolveBody` 把 `InlineNode` 中的 `ref` 解析为目标词条对象，显示文字取节点 `label`，没有 `label` 时取目标词条 `title`。
 - `compileEntries` 已经对未解析引用和循环引用报错误；`resolveBody` 在目标缺失时返回 `undefined`，调用方不能假设一定能渲染出完整正文。
-- 需要给提示组件消费的数据由 `scripts/build-data.ts` 生成到 `dist/encyclopedia.json`，类型是 `CompiledEncyclopediaData`（`formatVersion: 1`，包含生成器标记和完整词条）。
+- 需要给提示组件消费的数据由 `scripts/build-data.ts` 生成到 `dist/encyclopedia.json`，类型是 `CompiledEncyclopediaData`（`formatVersion: 2`，包含生成器标记和完整词条，`Entry.assets` 为 0..N 素材数组，`createEntryIndex` 同时按 `entry.id` 与所有关联素材 ID 建索引）。
 - 攻略正文如何使用词条标识、何时可以写引用、缺失词条如何降级，统一见 `docs/data-gaps-report.md`、`docs/content-package-manual.md` 与站点的 `docs/interaction-contract.md`。攻略正文只写普通文字，不写引用标记。
 
 ## 检查与测试

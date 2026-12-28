@@ -1,6 +1,12 @@
 {
   "id": "concept:magic-damage",
   "title": "魔法伤害",
+  "assets": [
+    {
+      "kind": "indicator",
+      "key": "damage-type-magical"
+    }
+  ],
   "body": [
     [
       {
