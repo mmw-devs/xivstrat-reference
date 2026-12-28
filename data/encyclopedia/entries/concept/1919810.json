@@ -1,0 +1,23 @@
+{
+  "id": "concept:1919810",
+  "title": "二二分摊",
+  "aliases": [],
+  "body": [
+    [
+      {
+        "type": "text",
+        "text": "两人一组进行分摊。"
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "相关词条："
+      },
+      {
+        "type": "ref",
+        "target": "concept:114514"
+      }
+    ]
+  ]
+}

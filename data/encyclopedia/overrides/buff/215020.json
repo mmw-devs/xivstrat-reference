@@ -1,10 +1,19 @@
 {
   "id": "buff:215020",
+  "aliases": [
+    "易伤"
+  ],
   "body": [
     [
       {
         "type": "text",
-        "text": "受到的伤害提高，物理与魔法伤害都会增加。它是战斗中的通用状态，多个来源的同类效果如何叠加由具体效果决定。"
+        "text": "受到攻击的伤害增加。"
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "物理与魔法伤害都会增加。"
       }
     ],
     [
@@ -15,6 +24,22 @@
       {
         "type": "ref",
         "target": "concept:damage-taken"
+      },
+      {
+        "type": "text",
+        "text": "、"
+      },
+      {
+        "type": "ref",
+        "target": "buff:215053"
+      },
+      {
+        "type": "text",
+        "text": "、"
+      },
+      {
+        "type": "ref",
+        "target": "buff:215057"
       }
     ]
   ]

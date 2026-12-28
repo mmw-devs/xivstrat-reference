@@ -8,7 +8,7 @@
     [
       {
         "type": "text",
-        "text": "对当前一仇目标发动的高伤害单体攻击。通常需要坦克使用减伤或无敌应对，也可以由队伍配合分担。"
+        "text": "对当前一仇发动的高伤害攻击。通常需要坦克使用减伤或无敌应对。"
       }
     ],
     [
@@ -35,6 +35,14 @@
       {
         "type": "ref",
         "target": "concept:invulnerability"
+      },
+      {
+        "type": "text",
+        "text": "、"
+      },
+      {
+        "type": "ref",
+        "target": "concept:targeted-mechanic"
       }
     ]
   ]
