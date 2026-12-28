@@ -1,0 +1,13 @@
+{
+  "key": "waymark-1",
+  "name": "场地标点 1",
+  "icons": [
+    "indicator/waymark-1.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "manual",
+    "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_1.png"
+  }
+}
