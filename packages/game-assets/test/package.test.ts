@@ -16,15 +16,22 @@ import {
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distRoot = path.join(packageRoot, 'dist')
+const repoRoot = path.resolve(packageRoot, '../..')
+const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as {
+  version: string
+}
+const releaseIndex = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, 'releases/index.json'), 'utf8'),
+) as { versions: readonly string[] }
 
 test('发布入口可直接查询构建期内联的数据，不需要源码读盘', () => {
-  assert.equal(currentVersion, '0.4.0')
+  assert.equal(currentVersion, pkg.version)
   assert.equal(allAssets.length, 135)
   assert.equal(listAllAssets().length, allAssets.filter((asset) => asset.status === 'active').length)
   const role = getAsset('role', 'tank')
   assert.equal(role?.name, 'T')
   assert.equal(getAssetByIdentifier('role:tank')?.key, 'tank')
-  assert.equal(migrationManifests.length, 2)
+  assert.equal(migrationManifests.length, releaseIndex.versions.length)
 })
 
 test('当前版本迁移是幂等的；没有历史路径时返回可读问题', () => {
