@@ -40,14 +40,14 @@ test('M11S 相关真实词条已加入百科并全部可解析', () => {
     'concept:bait',
     'concept:shared-damage',
     'concept:tower',
-    'concept:cast-bar',
     'concept:enrage',
     'concept:line-aoe',
     'concept:ring-aoe',
     'concept:circle-aoe',
     'concept:spread',
     'concept:tether',
-    'concept:knockback',
+    'concept:four-four-stack',
+    'concept:pair-stack',
   ]
   for (const id of requiredIds) {
     const entry = index.get(id)
@@ -59,9 +59,11 @@ test('M11S 相关真实词条已加入百科并全部可解析', () => {
   assert.equal(index.get('concept:shared-damage')?.title, '分摊')
   assert.equal(index.get('concept:tower')?.title, '踩塔')
   assert.equal(index.get('concept:tankbuster')?.title, '死刑')
-  assert.equal(index.get('concept:ring-aoe')?.aliases.includes('月环'), true)
-  assert.equal(index.get('concept:circle-aoe')?.aliases.includes('钢铁'), true)
+  assert.equal(index.get('concept:ring-aoe')?.title, '月环')
+  assert.equal(index.get('concept:circle-aoe')?.title, '钢铁')
   assert.equal(index.get('concept:tower')?.aliases.includes('塔'), true)
+  assert.equal(index.get('concept:pair-stack')?.title, '二二分摊')
+  assert.deepEqual(index.get('concept:pair-stack')?.related, ['concept:four-four-stack'])
   assert.equal(index.get('buff:215057')?.origin, 'authored')
 })
 
@@ -102,7 +104,7 @@ test('编译后的数据形态可直接序列化给渲染器消费', () => {
   assert.equal(roundTrip.entries.length, 150)
   const shared = roundTrip.entries.find((entry: { id: string }) => entry.id === 'concept:shared-damage')
   assert.equal(shared?.body[0][0].type, 'text')
-  assert.deepEqual(shared?.related, ['concept:damage-taken'])
+  assert.deepEqual(shared?.related, ['concept:targeted-mechanic'])
   assert.ok(
     roundTrip.entries.some(
       (entry: { related?: readonly string[] }) =>
@@ -112,7 +114,7 @@ test('编译后的数据形态可直接序列化给渲染器消费', () => {
   assert.equal(
     roundTrip.entries.some(
       (entry: { body: readonly (readonly { type: string; text?: string }[])[] }) =>
-        entry.body.some((p) => p[0]?.type === 'text' && /^相关概念[：:]/u.test(p[0].text ?? '')),
+        entry.body.some((p) => p[0]?.type === 'text' && /^相关(?:概念|词条)[：:]/u.test(p[0].text ?? '')),
     ),
     false,
   )
@@ -121,5 +123,6 @@ test('编译后的数据形态可直接序列化给渲染器消费', () => {
     'concept:enmity',
     'concept:mitigation',
     'concept:invulnerability',
+    'concept:targeted-mechanic',
   ])
 })

@@ -1,0 +1,15 @@
+{
+  "id": "concept:pair-stack",
+  "title": "二二分摊",
+  "body": [
+    [
+      {
+        "type": "text",
+        "text": "两人一组进行分摊。"
+      }
+    ]
+  ],
+  "related": [
+    "concept:four-four-stack"
+  ]
+}
