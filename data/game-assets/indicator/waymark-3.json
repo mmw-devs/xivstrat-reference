@@ -2,6 +2,7 @@
   "key": "waymark-3",
   "name": "场地标点 3",
   "icons": [
+    "https://plan.xivstrat.cn/marker/waymark_3.png",
     "indicator/waymark-3.webp"
   ],
   "status": "active",

@@ -2,6 +2,7 @@
   "key": "waymark-d",
   "name": "场地标点 D",
   "icons": [
+    "https://plan.xivstrat.cn/marker/waymark_d.png",
     "indicator/waymark-d.webp"
   ],
   "status": "active",

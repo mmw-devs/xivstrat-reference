@@ -111,9 +111,14 @@ function checkIconImmutability(versions: { version: string; assets: readonly Ass
             )
           }
         }
-        if (asset.icon !== prev.icon && !isVersionedIconPath(asset.kind, asset.key, asset.icon)) {
+        if (
+          asset.icon !== prev.icon &&
+          !asset.icon.startsWith('http://') &&
+          !asset.icon.startsWith('https://') &&
+          !isVersionedIconPath(asset.kind, asset.key, asset.icon)
+        ) {
           errors.push(
-            `${release.version}: ${ref} 更换图标后首图标必须是版本化路径（${asset.icon}）；应使用 <类别>/<内容键>@<内容哈希>.webp`,
+            `${release.version}: ${ref} 更换图标后首图标必须是版本化路径（${asset.icon}）；应使用 <类别>/<内容键>@<内容哈希>.webp 或全新外部地址`,
           )
         }
       }
