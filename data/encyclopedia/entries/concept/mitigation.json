@@ -10,16 +10,9 @@
         "type": "text",
         "text": "通过技能或效果降低自身或队伍受到伤害的手段的统称。常见的减伤包括降低百分比伤害、提供护盾以及提高防御或耐性。"
       }
-    ],
-    [
-      {
-        "type": "text",
-        "text": "相关概念："
-      },
-      {
-        "type": "ref",
-        "target": "concept:damage-taken"
-      }
     ]
+  ],
+  "related": [
+    "concept:damage-taken"
   ]
 }

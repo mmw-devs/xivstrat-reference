@@ -102,10 +102,24 @@ test('编译后的数据形态可直接序列化给渲染器消费', () => {
   assert.equal(roundTrip.entries.length, 150)
   const shared = roundTrip.entries.find((entry: { id: string }) => entry.id === 'concept:shared-damage')
   assert.equal(shared?.body[0][0].type, 'text')
+  assert.deepEqual(shared?.related, ['concept:damage-taken'])
   assert.ok(
     roundTrip.entries.some(
-      (entry: { body: readonly (readonly { type: string; target?: string }[])[] }) =>
-        entry.body.some((p) => p.some((n) => n.type === 'ref' && n.target === 'concept:damage-taken')),
+      (entry: { related?: readonly string[] }) =>
+        Array.isArray(entry.related) && entry.related.includes('concept:damage-taken'),
     ),
   )
+  assert.equal(
+    roundTrip.entries.some(
+      (entry: { body: readonly (readonly { type: string; text?: string }[])[] }) =>
+        entry.body.some((p) => p[0]?.type === 'text' && /^相关概念[：:]/u.test(p[0].text ?? '')),
+    ),
+    false,
+  )
+  const tankbuster = roundTrip.entries.find((entry: { id: string }) => entry.id === 'concept:tankbuster')
+  assert.deepEqual(tankbuster?.related, [
+    'concept:enmity',
+    'concept:mitigation',
+    'concept:invulnerability',
+  ])
 })
