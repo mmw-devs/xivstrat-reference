@@ -95,7 +95,7 @@ jobs:
       - name: Build release artifacts
         if: steps.meta.outputs.should_release == 'true'
         env:
-          GITHUB_REF_NAME: ${{ steps.meta.outputs.tag }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: npm run build:reference && npm run build:encyclopedia && npm run check:generated && npm run release:manifest
 
       - name: Publish @mmw-devs/xivstrat-reference to npm
