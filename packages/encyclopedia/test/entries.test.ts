@@ -21,9 +21,13 @@ test('M11S 相关真实词条已加入百科并全部可解析', () => {
     compiled.issues.filter((issue) => issue.severity === 'error'),
     [],
   )
-  assert.equal(compiled.entries.length, 150)
+  assert.deepEqual(
+    compiled.issues.filter((issue) => issue.code === 'duplicate-term'),
+    [],
+  )
+  assert.equal(compiled.entries.length, 129)
   assert.equal(compiled.entries.filter((entry) => entry.origin === 'authored').length, 22)
-  assert.equal(compiled.entries.filter((entry) => entry.origin === 'catalog').length, 128)
+  assert.equal(compiled.entries.filter((entry) => entry.origin === 'catalog').length, 107)
 
   const requiredIds = [
     'buff:215020',
@@ -99,9 +103,29 @@ test('编译后的数据形态可直接序列化给渲染器消费', () => {
   assert.deepEqual(errors, [])
   assert.equal(data.formatVersion, 1)
   assert.equal(data.generator, 'packages/encyclopedia/scripts/build-data.ts')
-  assert.equal(data.entries.length, 150)
+  assert.equal(data.entries.length, 129)
   const roundTrip = JSON.parse(JSON.stringify(data))
-  assert.equal(roundTrip.entries.length, 150)
+  assert.equal(roundTrip.entries.length, 129)
+
+  // 「分摊」「物理伤害」「魔法伤害」「二二分摊」「四四分摊」各自唯一指向对应的 concept:* 词条
+  const uniqueTermTargets = [
+    ['分摊', 'concept:shared-damage'],
+    ['物理伤害', 'concept:physical-damage'],
+    ['魔法伤害', 'concept:magic-damage'],
+    ['二二分摊', 'concept:pair-stack'],
+    ['四四分摊', 'concept:four-four-stack'],
+  ] as const
+  for (const [term, expectedId] of uniqueTermTargets) {
+    const matched = roundTrip.entries.filter(
+      (entry: { title: string; aliases: readonly string[] }) =>
+        entry.title === term || entry.aliases.includes(term),
+    )
+    assert.deepEqual(
+      matched.map((entry: { id: string }) => entry.id),
+      [expectedId],
+      `${term} 应唯一指向 ${expectedId}`,
+    )
+  }
   const shared = roundTrip.entries.find((entry: { id: string }) => entry.id === 'concept:shared-damage')
   assert.equal(shared?.body[0][0].type, 'text')
   assert.deepEqual(shared?.related, ['concept:targeted-mechanic'])

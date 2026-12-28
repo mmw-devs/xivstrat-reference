@@ -4,17 +4,30 @@ import { listAllAssets } from '@mmw-devs/xivstrat-reference'
 import { authoredEntries, compileEntries } from '../src/index.ts'
 import { assetEntryId } from '../src/helpers.ts'
 
-test('素材目录只为基础词条里有名称的素材生成词条，无名素材不自动生成', () => {
+test('素材目录只为有名称且非空战斗标记的素材生成词条，无名素材与无说明的 indicator 不自动生成', () => {
   const assets = listAllAssets()
   assert.ok(assets.length > 0)
 
   const { entries, issues } = compileEntries({ assets })
   assert.deepEqual(issues, [])
 
-  const named = assets.filter((asset) => asset.name.trim() !== '')
-  assert.equal(entries.filter((entry) => entry.origin === 'catalog').length, named.length)
+  const expectedCatalog = assets.filter(
+    (asset) =>
+      asset.name.trim() !== '' &&
+      !(asset.kind === 'indicator' && (asset.description ?? '').trim() === ''),
+  )
+  assert.equal(entries.filter((entry) => entry.origin === 'catalog').length, expectedCatalog.length)
 
   for (const asset of assets.filter((item) => item.name.trim() === '')) {
+    const id = assetEntryId(asset.kind, asset.key)
+    assert.equal(entries.some((entry) => entry.id === id), false, id)
+  }
+
+  const emptyIndicators = assets.filter(
+    (item) => item.kind === 'indicator' && (item.description ?? '').trim() === '',
+  )
+  assert.ok(emptyIndicators.length > 0)
+  for (const asset of emptyIndicators) {
     const id = assetEntryId(asset.kind, asset.key)
     assert.equal(entries.some((entry) => entry.id === id), false, id)
   }

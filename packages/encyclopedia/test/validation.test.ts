@@ -195,3 +195,78 @@ test('createEntryIndex 按标识返回词条', () => {
   assert.equal(index.get('concept:missing'), undefined)
   assert.equal(index.size, 2)
 })
+
+test('手工词条的标题或别名与其他词条重名时给出 duplicate-term 提醒，纯素材间重名不提醒', () => {
+  const assets: Asset[] = [
+    {
+      kind: 'role',
+      key: 'tank',
+      name: 'T',
+      icons: ['tank.png'],
+      icon: 'tank.png',
+      status: 'active',
+      iconStatus: 'ok',
+      source: { type: 'legacy', ref: 'test' },
+    },
+    {
+      kind: 'job',
+      key: 'tank',
+      name: 'T',
+      icons: ['tank.png'],
+      icon: 'tank.png',
+      status: 'active',
+      iconStatus: 'ok',
+      source: { type: 'legacy', ref: 'test' },
+    },
+    {
+      kind: 'buff',
+      key: '215520',
+      gameId: '215520',
+      name: '伤害降低',
+      description: '攻击所造成的伤害降低',
+      icons: ['icon.png'],
+      icon: 'icon.png',
+      status: 'active',
+      iconStatus: 'ok',
+      source: { type: 'legacy', ref: 'test' },
+    },
+  ]
+
+  // 纯素材之间的重名（role:tank 与 job:tank）不触发提醒
+  const catalogOnly = compileEntries({ assets })
+  assert.equal(catalogOnly.issues.some((issue) => issue.code === 'duplicate-term'), false)
+
+  // 手工词条的标题或别名与素材重名时，触发 warning
+  const withCollision = compileEntries({
+    assets,
+    drafts: [
+      { id: 'concept:dmg-down', title: '伤害降低', body: [paragraph(text('说明'))] },
+      { id: 'concept:tank-role', title: '坦克', aliases: ['T'], body: [paragraph(text('说明'))] },
+      { id: 'concept:self-alias', title: '独立概念', aliases: ['独立概念'], body: [paragraph(text('说明'))] },
+    ],
+  })
+
+  const warnings = withCollision.issues.filter((issue) => issue.code === 'duplicate-term')
+  assert.ok(warnings.every((issue) => issue.severity === 'warning'))
+  assert.ok(
+    warnings.some(
+      (issue) =>
+        issue.entryId === 'concept:dmg-down' &&
+        issue.target === 'buff:215520' &&
+        issue.message.includes('伤害降低'),
+    ),
+  )
+  assert.ok(
+    warnings.some(
+      (issue) =>
+        issue.entryId === 'concept:tank-role' &&
+        issue.message.includes('T') &&
+        issue.message.includes('role:tank') &&
+        issue.message.includes('job:tank'),
+    ),
+  )
+  assert.equal(
+    warnings.some((issue) => issue.entryId === 'concept:self-alias'),
+    false,
+  )
+})

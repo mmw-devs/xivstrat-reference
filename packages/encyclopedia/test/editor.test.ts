@@ -45,8 +45,8 @@ test('编辑器服务提供词条数据、静态页面并校验草稿', async ()
     assert.equal(dataResponse.status, 200)
     const data = (await dataResponse.json()) as EditorData
     assert.equal(data.drafts.length, 22)
-    assert.equal(data.entries.length, 150)
-    assert.equal(data.catalogEntries.length, 131)
+    assert.equal(data.entries.length, 129)
+    assert.equal(data.catalogEntries.length, 110)
     assert.equal(data.issues.length, 0)
     assert.equal(data.sourceFile, 'data/encyclopedia/')
     assert.equal(data.drafts.find((draft) => draft.id === 'buff:215020')?.body !== undefined, true)
@@ -74,6 +74,22 @@ test('编辑器服务提供词条数据、静态页面并校验草稿', async ()
     assert.equal(missing.status, 200)
     const missingBody = (await missing.json()) as { issues: EntryIssue[] }
     assert(missingBody.issues.some((issue) => issue.code === 'unresolved-ref'))
+
+    const dupTerm = await fetch(`${baseUrl}/api/validate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ drafts: [{ id: 'concept:dup-dmg', title: '伤害降低', body: [[{ type: 'text', text: '测试' }]] }] }),
+    })
+    assert.equal(dupTerm.status, 200)
+    const dupTermBody = (await dupTerm.json()) as { issues: EntryIssue[] }
+    assert(
+      dupTermBody.issues.some(
+        (issue) =>
+          issue.severity === 'warning' &&
+          issue.code === 'duplicate-term' &&
+          issue.entryId === 'concept:dup-dmg',
+      ),
+    )
   })
 })
 

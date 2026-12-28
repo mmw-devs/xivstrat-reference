@@ -67,6 +67,7 @@ export type EntryIssueCode =
   | 'duplicate-related'
   | 'unresolved-ref'
   | 'cycle'
+  | 'duplicate-term'
 
 export interface EntryIssue {
   readonly severity: EntryIssueSeverity

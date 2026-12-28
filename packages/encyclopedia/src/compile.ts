@@ -343,12 +343,47 @@ export function validateEntries(
     if ((state.get(id) ?? 0) === 0) visit(id)
   }
 
+  // 检查手工词条的标题/别名是否与其他词条重名（防止下游自动匹配时因歧义被跳过）
+  const entriesByTerm = new Map<string, Entry[]>()
+  for (const entry of entryById.values()) {
+    const terms = new Set<string>()
+    const title = normalizeText(entry.title)
+    if (title !== '') terms.add(title)
+    for (const alias of entry.aliases ?? []) {
+      const normalized = normalizeText(alias)
+      if (normalized !== '') terms.add(normalized)
+    }
+    for (const term of terms) {
+      const list = entriesByTerm.get(term)
+      if (list) list.push(entry)
+      else entriesByTerm.set(term, [entry])
+    }
+  }
+  for (const [term, matched] of entriesByTerm) {
+    if (matched.length < 2) continue
+    for (const entry of matched) {
+      if (entry.origin !== 'authored') continue
+      const others = matched.filter((other) => other.id !== entry.id)
+      const label = others
+        .map((other) => `${other.id}（${other.origin === 'catalog' ? '素材' : '手工'}）`)
+        .join('、')
+      issues.push({
+        severity: 'warning',
+        code: 'duplicate-term',
+        entryId: entry.id,
+        target: others[0]?.id,
+        message: `标题或别名「${term}」与其他词条重复：${label}，可能导致下游自动匹配跳过`,
+      })
+    }
+  }
+
   return issues
 }
 
 /**
  * 根据素材目录生成基础词条，再应用手工词条草稿。
- * 名称为空的素材不生成基础词条，需要补充时可在草稿里给它们指定标题。
+ * 名称为空的素材不生成基础词条；没有说明文字的战斗标记（`indicator`）也不自动生成空占位词条。
+ * 需要补充时可在手工草稿里指定标题/正文，它们仍会自动关联对应素材。
  */
 export function compileEntries({ assets, drafts = [] }: CompileInput): CompileResult {
   const issues: EntryIssue[] = []
@@ -363,6 +398,8 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
     const id = assetEntryId(asset.kind, asset.key)
     const title = normalizeText(asset.name)
     if (title === '') continue
+    const body = bodyFromDescription(asset.description)
+    if (asset.kind === 'indicator' && body.length === 0) continue
     entriesById.set(
       id,
       freezeEntry({
@@ -370,7 +407,7 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
         title,
         aliases: [],
         asset: { kind: asset.kind, key: asset.key },
-        body: bodyFromDescription(asset.description),
+        body,
         origin: 'catalog',
       }),
     )

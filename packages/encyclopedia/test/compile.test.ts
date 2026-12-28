@@ -228,3 +228,27 @@ test('引用不存在的词条会报告未解析引用，但词条本体仍保�
     ),
   )
 })
+
+test('没有说明的 indicator 素材不自动生成空占位词条，但有说明或手工补充时仍可正常生成并关联素材', () => {
+  const indicatorAssets: Asset[] = [
+    makeAsset({ kind: 'indicator', key: 'empty-mark', name: '分摊' }),
+    makeAsset({ kind: 'indicator', key: 'described-mark', name: '特殊标记', description: '带说明的标记' }),
+    makeAsset({ kind: 'indicator', key: 'overridden-mark', name: '可覆盖标记' }),
+  ]
+
+  const { entries, issues } = compileEntries({
+    assets: indicatorAssets,
+    drafts: [
+      { id: 'concept:shared-damage', title: '分摊', body: [paragraph(text('多人集合分摊。'))] },
+      { id: 'indicator:overridden-mark', body: [paragraph(text('手工补充说明。'))] },
+    ],
+  })
+
+  assert.deepEqual(issues, [])
+  assert.equal(entries.some((entry) => entry.id === 'indicator:empty-mark'), false)
+  assert.equal(entries.find((entry) => entry.id === 'indicator:described-mark')?.origin, 'catalog')
+  const overridden = entries.find((entry) => entry.id === 'indicator:overridden-mark')
+  assert.equal(overridden?.origin, 'authored')
+  assert.equal(overridden?.title, '可覆盖标记')
+  assert.deepEqual(overridden?.asset, { kind: 'indicator', key: 'overridden-mark' })
+})
