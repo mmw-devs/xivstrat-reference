@@ -26,7 +26,7 @@ const releaseIndex = JSON.parse(
 
 test('发布入口可直接查询构建期内联的数据，不需要源码读盘', () => {
   assert.equal(currentVersion, pkg.version)
-  assert.equal(allAssets.length, 135)
+  assert.equal(allAssets.length, 143)
   assert.equal(listAllAssets().length, allAssets.filter((asset) => asset.status === 'active').length)
   const role = getAsset('role', 'tank')
   assert.equal(role?.name, 'T')
@@ -79,7 +79,7 @@ test('发布包 registry.json 与迁移清单记录当前版本', () => {
   assert.equal(registry.formatVersion, 1)
   assert.equal(registry.package, '@mmw-devs/xivstrat-reference')
   assert.equal(registry.version, currentVersion)
-  assert.equal(registry.assets.length, 135)
+  assert.equal(registry.assets.length, 143)
   const migrations = JSON.parse(fs.readFileSync(path.join(distRoot, 'migrations.json'), 'utf8')) as {
     currentVersion: string
     manifests: unknown[]

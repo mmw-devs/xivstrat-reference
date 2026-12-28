@@ -84,7 +84,7 @@ test('各类原始记录都非空，且键在类别内唯一', () => {
     assert.equal(new Set(keys).size, keys.length, kind)
   }
   const total = Object.values(rawRecordsByKind).reduce((sum, records) => sum + records.length, 0)
-  assert.equal(total, 135)
+  assert.equal(total, 143)
 })
 
 test('目录自检接受带内容哈希的版本化图标路径，拒绝格式不对的哈希', () => {

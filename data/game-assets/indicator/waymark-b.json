@@ -1,0 +1,13 @@
+{
+  "key": "waymark-b",
+  "name": "场地标点 B",
+  "icons": [
+    "indicator/waymark-b.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "manual",
+    "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_b.png"
+  }
+}
