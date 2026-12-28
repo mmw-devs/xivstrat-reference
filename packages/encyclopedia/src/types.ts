@@ -38,6 +38,7 @@ export interface EntryDraft {
   readonly aliases?: readonly string[]
   readonly asset?: AssetRef
   readonly body?: readonly Paragraph[]
+  readonly related?: readonly string[]
 }
 
 /** 编译完成的词条，供站点渲染悬停内容使用。 */
@@ -47,6 +48,7 @@ export interface Entry {
   readonly aliases: readonly string[]
   readonly asset?: AssetRef
   readonly body: readonly Paragraph[]
+  readonly related?: readonly string[]
   readonly origin: EntryOrigin
 }
 
@@ -61,6 +63,8 @@ export type EntryIssueCode =
   | 'invalid-node'
   | 'empty-text'
   | 'invalid-ref'
+  | 'invalid-related'
+  | 'duplicate-related'
   | 'unresolved-ref'
   | 'cycle'
 

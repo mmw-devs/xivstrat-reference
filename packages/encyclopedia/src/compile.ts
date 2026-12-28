@@ -27,17 +27,19 @@ function freezeEntry(entry: Entry): Entry {
   const body = Object.freeze(
     entry.body.map((paragraph) => Object.freeze([...paragraph])),
   )
-  if (entry.asset) {
-    return Object.freeze({
-      id: entry.id,
-      title: entry.title,
-      aliases,
-      asset: Object.freeze({ ...entry.asset }),
-      body,
-      origin: entry.origin,
-    })
-  }
-  return Object.freeze({ id: entry.id, title: entry.title, aliases, body, origin: entry.origin })
+  const related =
+    entry.related && entry.related.length > 0
+      ? Object.freeze([...entry.related])
+      : undefined
+  return Object.freeze({
+    id: entry.id,
+    title: entry.title,
+    aliases,
+    ...(entry.asset ? { asset: Object.freeze({ ...entry.asset }) } : {}),
+    body,
+    ...(related ? { related } : {}),
+    origin: entry.origin,
+  })
 }
 
 function normalizeAliases(aliases: readonly string[] | undefined): string[] {
@@ -51,6 +53,65 @@ function normalizeAliases(aliases: readonly string[] | undefined): string[] {
     result.push(value)
   }
   return result
+}
+
+function normalizeRelated(
+  related: readonly string[] | undefined,
+  entryId: string,
+  issues: EntryIssue[],
+  options: { reportDuplicates?: boolean } = {},
+): readonly string[] | undefined {
+  if (related === undefined) return []
+  if (!Array.isArray(related)) {
+    issues.push({
+      severity: 'error',
+      code: 'invalid-related',
+      entryId,
+      message: '关联词条列表必须是字符串数组',
+    })
+    return undefined
+  }
+  let valid = true
+  const result: string[] = []
+  const seen = new Set<string>()
+  related.forEach((raw, index) => {
+    if (typeof raw !== 'string') {
+      valid = false
+      issues.push({
+        severity: 'error',
+        code: 'invalid-related',
+        entryId,
+        message: `第 ${index + 1} 个关联词条不是字符串`,
+      })
+      return
+    }
+    const value = normalizeText(raw)
+    if (value === '') {
+      valid = false
+      issues.push({
+        severity: 'error',
+        code: 'invalid-related',
+        entryId,
+        message: `第 ${index + 1} 个关联词条标识为空`,
+      })
+      return
+    }
+    if (seen.has(value)) {
+      if (options.reportDuplicates) {
+        issues.push({
+          severity: 'error',
+          code: 'duplicate-related',
+          entryId,
+          target: value,
+          message: `关联词条标识重复：${value}`,
+        })
+      }
+      return
+    }
+    seen.add(value)
+    result.push(value)
+  })
+  return valid ? Object.freeze(result) : undefined
 }
 
 function normalizeBody(
@@ -227,6 +288,23 @@ export function validateEntries(
         }
       }
     }
+    if (entry.related !== undefined) {
+      const related = normalizeRelated(entry.related, id, issues, { reportDuplicates: true })
+      if (related) {
+        for (const target of related) {
+          targets.push(target)
+          if (!entryById.has(target)) {
+            issues.push({
+              severity: 'error',
+              code: 'unresolved-ref',
+              entryId: id,
+              target,
+              message: `关联了不存在的词条：${target}`,
+            })
+          }
+        }
+      }
+    }
     graph.set(id, targets)
   }
 
@@ -384,6 +462,9 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
       body = bodyFromDescription(asset?.description)
     }
 
+    const related = normalizeRelated(draft.related, id, issues)
+    if (related === undefined) continue
+
     const aliases = normalizeAliases(draft.aliases)
     entriesById.set(
       id,
@@ -393,6 +474,7 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
         aliases,
         ...(asset ? { asset: { kind: asset.kind, key: asset.key } } : {}),
         body,
+        ...(related.length > 0 ? { related } : {}),
         origin: 'authored',
       }),
     )

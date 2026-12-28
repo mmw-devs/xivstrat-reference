@@ -19,7 +19,8 @@ interface Entry {
   title: string
   aliases: readonly string[]
   asset?: { kind: AssetKind; key: string } // 关联的素材，可省略
-  body: readonly Paragraph[] // 正文，段落由文字节点和引用节点组成
+  body: readonly Paragraph[] // 正文，段落由文字节点和引用节点组成；仅在句子内部需要跳转时使用行内 ref
+  related?: readonly string[] // 显式关联的词条 ID 列表（不含展示前缀或标点；反向引用自动推导）
   origin: 'catalog' | 'authored'
 }
 
@@ -108,8 +109,9 @@ npm run encyclopedia:editor
 编辑器提供：
 
 - 左侧按标题、ID、别名搜索与筛选（全部、手工、素材、问题）；
-- 素材目录生成的词条只读展示，可点击“添加手工内容”只补充别名、标题或正文；
-- 结构化的正文编辑：段落增删/排序、文字节点、词条引用节点（带目标搜索与可选显示文字）；
+- 素材目录生成的词条只读展示，可点击“添加手工内容”只补充别名、标题、关联词条或正文；
+- `related` 关联词条多选搜索器（排除自引用，不含展示前缀或标点），以及只读的“反向引用（被哪些词条引用）”预览区域；
+- 结构化的正文编辑：段落增删/排序、文字节点、行内词条引用节点（带目标搜索与可选显示文字；正文只放解释正文，不再新建“相关概念：……”独立段落）；
 - 编辑时实时调用 `compileEntries` 校验，并预览类似站点悬停提示卡的内容；
 - 保存时写回 `data/encyclopedia/` 下对应的单个 JSON 文件（原子写入）：素材补充写进 `overrides/<类别>/<键>.json`，独立概念写进 `entries/<命名空间>/<标识>.json`。若校验有错误会拒绝保存；删除被其他词条引用的词条也会被拒绝；
 - 新增独立概念词条（建议 ID 用 `concept:` 前缀）。
@@ -182,6 +184,9 @@ const resolved = resolveParagraph(entry.body[0], index)
 在包目录里运行：
 
 ```bash
+# 从旧版正文末尾“相关概念：……”段落迁移到结构化 related 字段（可加 --dry-run 预览）
+npm run encyclopedia:migrate-related -- --dry-run
+
 # 编译并检查当前词条
 node scripts/check.ts
 

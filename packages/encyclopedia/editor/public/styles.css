@@ -1077,6 +1077,129 @@ button {
   border-color: var(--border);
 }
 
+.target-button.is-selected {
+  border-color: #b9d2c2;
+  background: #f2f8f4;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-soft);
+}
+
+/* Related entries & back-references */
+.related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 28px;
+  align-items: center;
+}
+
+.related-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid #cfe0d5;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 12px;
+}
+
+.related-chip.is-broken {
+  border-color: #e5c4be;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.related-chip__label {
+  font-weight: 600;
+}
+
+.related-chip code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+.related-chip button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.related-chip button:hover {
+  background: rgba(46, 107, 78, 0.16);
+}
+
+.backref-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.backref-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel-soft);
+  text-align: left;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.backref-button:hover {
+  background: var(--accent-soft);
+  border-color: #cfe0d5;
+}
+
+.backref-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.backref-main strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.backref-main code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.backref-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
 .target-button strong {
   font-size: 13px;
   font-weight: 600;

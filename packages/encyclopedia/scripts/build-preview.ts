@@ -76,12 +76,20 @@ export function renderEncyclopediaPage(): string {
           const aliases = entry.aliases.length > 0
             ? `<div class="meta">别名：${entry.aliases.map((alias) => esc(alias)).join('、')}</div>`
             : ''
+          const related = entry.related && entry.related.length > 0
+            ? `<div class="meta">关联：${entry.related
+                .map((targetId) => {
+                  const target = index.get(targetId)
+                  return `<a href="#${esc(anchor(targetId))}">${esc(target?.title ?? targetId)}</a>`
+                })
+                .join('、')}</div>`
+            : ''
           return `<article class="entry" id="${esc(anchor(entry.id))}" data-search="${esc(
             [entry.id, entry.title, entry.aliases.join(' '), entry.origin].join(' ').toLowerCase(),
           )}">
 <h3>${esc(entry.title)} <code>${esc(entry.id)}</code></h3>
 <div class="meta">来源：${entry.origin === 'authored' ? '人工' : '素材目录'}</div>
-${asset}${aliases}
+${asset}${aliases}${related}
 <div class="body">${renderBody(entry, index)}</div>
 </article>`
         })

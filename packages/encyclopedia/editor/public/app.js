@@ -92,7 +92,7 @@ function applyData(data) {
   $('#source-path').textContent = `数据源：${state.sourceFile}`
 }
 
-/** 只保留实际写进 JSON 的字段，去掉空标题、空别名与 undefined。 */
+/** 只保留实际写进 JSON 的字段，去掉空标题、空别名、空关联与 undefined。 */
 function cleanDraft(draft) {
   const result = { id: draft.id }
   if (typeof draft.title === 'string' && draft.title !== '') result.title = draft.title
@@ -103,6 +103,10 @@ function cleanDraft(draft) {
     result.asset = { kind: draft.asset.kind, key: draft.asset.key }
   }
   if (draft.body !== undefined) result.body = clone(draft.body)
+  if (Array.isArray(draft.related)) {
+    const cleaned = [...new Set(draft.related.map((id) => String(id).trim()).filter(Boolean))]
+    if (cleaned.length > 0) result.related = cleaned
+  }
   return result
 }
 
@@ -322,6 +326,10 @@ function buildPreviewEntry() {
     state.working.body !== undefined
       ? state.working.body
       : base?.body ?? compiled?.body ?? saved?.body ?? []
+  const related =
+    state.working.related !== undefined
+      ? state.working.related
+      : compiled?.related ?? saved?.related ?? []
   const title = state.working.title ?? base?.title ?? compiled?.title ?? saved?.title ?? ''
   const asset = state.working.asset ?? base?.asset ?? compiled?.asset ?? saved?.asset
   return {
@@ -329,21 +337,71 @@ function buildPreviewEntry() {
     title,
     aliases,
     body,
+    related,
     ...(asset ? { asset } : {}),
   }
 }
 
+function backReferencesFor(entryId) {
+  if (!entryId) return []
+  const sourceEntries = state.previewEntries.length > 0 ? state.previewEntries : state.entries
+  const result = []
+  for (const other of sourceEntries) {
+    if (other.id === entryId) continue
+    const sources = []
+    if (Array.isArray(other.related) && other.related.includes(entryId)) {
+      sources.push('related')
+    }
+    const bodyRefs = (other.body ?? []).flatMap((paragraph) => paragraph ?? [])
+    if (bodyRefs.some((node) => node?.type === 'ref' && node.target === entryId)) {
+      sources.push('body')
+    }
+    if (sources.length > 0) result.push({ entry: other, sources })
+  }
+  return result
+}
+
+function renderBackrefsSection(entryId) {
+  const backrefs = backReferencesFor(entryId)
+  const listHtml =
+    backrefs.length === 0
+      ? '<p class="muted tip" style="margin-top:0">暂无其他词条引用或关联此词条。</p>'
+      : `<ul class="backref-list">${backrefs
+          .map(({ entry, sources }) => {
+            const tags = sources
+              .map(
+                (src) =>
+                  `<span class="badge ${src === 'related' ? 'authored' : 'catalog'}">${src === 'related' ? '显式关联' : '正文引用'}</span>`,
+              )
+              .join('')
+            return `<li><button type="button" class="backref-button" data-jump-entry="${escapeHtml(entry.id)}">
+              <span class="backref-main"><strong>${escapeHtml(entry.title || '（无标题）')}</strong><code>${escapeHtml(entry.id)}</code></span>
+              <span class="backref-tags">${tags}</span>
+            </button></li>`
+          })
+          .join('')}</ul>`
+  return `<div class="form-section" style="padding:14px 16px">
+      <div class="section-heading">
+        <h3>反向引用（被哪些词条引用）</h3>
+        <span class="badge muted">${backrefs.length} 条</span>
+      </div>
+      <p class="section-note">由构建与渲染自动推导，无需手工双边维护；点击可跳转到对应词条。</p>
+      ${listHtml}
+    </div>`
+}
+
 function relatedEntries(entry, indexMap) {
   const related = new Set()
+  for (const target of entry.related ?? []) {
+    if (typeof target === 'string' && target.trim()) related.add(target)
+  }
   for (const paragraph of entry.body ?? []) {
     for (const node of paragraph ?? []) {
       if (node?.type === 'ref' && typeof node.target === 'string') related.add(node.target)
     }
   }
-  for (const other of state.previewEntries) {
-    if (other.id === entry.id) continue
-    const refs = (other.body ?? []).flatMap((paragraph) => paragraph ?? [])
-    if (refs.some((node) => node?.type === 'ref' && node.target === entry.id)) related.add(other.id)
+  for (const { entry: other } of backReferencesFor(entry.id)) {
+    related.add(other.id)
   }
   return [...related]
     .map((id) => indexMap.get(id))
@@ -406,7 +464,7 @@ function renderPreview() {
   </div>`
 
   const overrideKeys = base && !state.isNew ? Object.keys(cleanDraft(state.working)).filter((key) => key !== 'id') : []
-  const overrideLabels = { title: '标题', aliases: '别名', asset: '素材', body: '正文' }
+  const overrideLabels = { title: '标题', aliases: '别名', asset: '素材', body: '正文', related: '关联词条' }
   const metaItems = [
     `<li>ID：<code>${escapeHtml(entry.id || '—')}</code></li>`,
     `<li>来源：${origin === 'authored' ? '手工' : '素材目录'}</li>`,
@@ -458,9 +516,11 @@ function renderCatalogView() {
         <span class="field-label">基础说明</span>
         <div class="inherited-body">${renderResolvedBody(entry.body, indexMap)}</div>
       </div>
-      <p class="muted tip">名称、图标与素材说明来自素材目录。若素材事实有误，请修改素材目录源数据；这里可以添加解释、别名或覆盖正文。</p>
-    </div>`
+      <p class="muted tip">名称、图标与素材说明来自素材目录。若素材事实有误，请修改素材目录源数据；这里可以添加解释、别名、关联词条或覆盖正文。</p>
+    </div>
+    ${renderBackrefsSection(entry.id)}`
   $('#start-supplement-btn').addEventListener('click', startSupplement)
+  bindBackrefButtons()
 }
 
 function startSupplement() {
@@ -568,10 +628,36 @@ function renderEditor() {
         </div>`
       })()
 
+  const relatedIds = Array.isArray(state.working.related) ? state.working.related : []
+  const relatedChips =
+    relatedIds.length > 0
+      ? relatedIds
+          .map((targetId) => {
+            const target = state.entryById.get(targetId) ?? state.previewEntries.find((item) => item.id === targetId)
+            const broken = !target ? ' is-broken' : ''
+            const label = target?.title || targetId
+            return `<span class="related-chip${broken}" title="${escapeHtml(targetId)}">
+              <span class="related-chip__label">${escapeHtml(label)}</span>
+              <code>${escapeHtml(targetId)}</code>
+              <button type="button" data-remove-related="${escapeHtml(targetId)}" aria-label="移除关联 ${escapeHtml(label)}">×</button>
+            </span>`
+          })
+          .join('')
+      : '<span class="muted" style="font-size:12px">暂无显式关联词条。</span>'
+
+  const relatedField = `<div class="form-section" style="padding:14px 16px">
+      <div class="section-heading">
+        <h3>关联词条（related）</h3>
+        <button id="add-related-btn" class="btn small" type="button">＋ 选择关联词条</button>
+      </div>
+      <p class="section-note">只放显式关联词条 ID，不含展示前缀或标点；无需在正文中手写“相关概念：……”段落，也不允许指向自身。</p>
+      <div class="related-list" id="related-list">${relatedChips}</div>
+    </div>`
+
   const bodyField = `<div class="form-section" style="padding:14px 16px">
       <div class="section-heading"><h3>正文</h3></div>
       <div id="body-container"></div>
-      <p class="muted tip">正文由段落组成，每段可以混排普通文字和词条引用。保存只写入 data/encyclopedia 下的单个词条文件；生成物与站点页面需要重新构建才会更新。</p>
+      <p class="muted tip">正文<strong>只放解释正文</strong>；仅当句子内部需要跳转时使用行内引用，不要新建“相关概念：……”独立段落（请使用上方“关联词条”选择器）。保存只写入 data/encyclopedia 下的单个词条文件。</p>
     </div>`
 
   content.innerHTML = `<div class="editor-header">
@@ -595,10 +681,22 @@ function renderEditor() {
       </div>
       ${assetField}
     </div>
-    ${bodyField}`
+    ${relatedField}
+    ${bodyField}
+    ${state.isNew ? '' : renderBackrefsSection(state.working.id)}`
 
   bindForm()
+  bindBackrefButtons()
   renderBodyEditor()
+}
+
+function bindBackrefButtons() {
+  for (const button of $$('[data-jump-entry]')) {
+    button.addEventListener('click', () => {
+      const targetId = button.dataset.jumpEntry
+      if (targetId) selectEntry(targetId)
+    })
+  }
 }
 
 function bindForm() {
@@ -690,6 +788,18 @@ function bindForm() {
       markDirty()
     })
   }
+
+  $('#add-related-btn')?.addEventListener('click', openRelatedModal)
+  $('#related-list')?.addEventListener('click', (event) => {
+    const removeButton = event.target.closest('[data-remove-related]')
+    if (!removeButton) return
+    const targetId = removeButton.dataset.removeRelated
+    const next = (state.working.related ?? []).filter((id) => id !== targetId)
+    if (next.length > 0) state.working.related = next
+    else delete state.working.related
+    markDirty()
+    renderEditor()
+  })
 
   $('#delete-btn')?.addEventListener('click', deleteCurrent)
 }
@@ -912,40 +1022,39 @@ function renderRefTargets(query) {
     list.innerHTML = '<p class="issue-empty">没有匹配的词条。</p>'
     return
   }
+  const isRelatedMode = state.modal?.type === 'related'
+  const selectedSet = isRelatedMode ? new Set(state.working?.related ?? []) : new Set()
   const currentTarget = state.modal?.currentTarget
+  const renderButton = (entry) => {
+    const selected = isRelatedMode ? selectedSet.has(entry.id) : entry.id === currentTarget
+    const statusBadge = isRelatedMode && selected
+      ? '<span class="badge authored">✓ 已选</span>'
+      : `<span class="badge ${entry.origin}">${entry.origin === 'authored' ? '手工' : '素材'}</span>`
+    return `<button type="button" class="target-button${selected ? ' is-selected' : ''}" data-target-id="${escapeHtml(entry.id)}">
+      <span><strong>${escapeHtml(entry.title || '（无标题）')}</strong><code>${escapeHtml(entry.id)}</code></span>
+      ${statusBadge}
+    </button>`
+  }
   const groups = []
   for (const kind of KIND_ORDER) {
     const prefix = `${kind}:`
     const items = entries.filter((entry) => entry.id.startsWith(prefix))
     if (items.length > 0) {
       groups.push(`<div class="target-group-title">${escapeHtml(kind === 'concept' ? '概念与机制' : KIND_LABELS[kind] ?? kind)}</div>`)
-      groups.push(
-        items
-          .map(
-            (entry) => `<button type="button" class="target-button" data-target-id="${escapeHtml(entry.id)}" style="${entry.id === currentTarget ? 'border-color:#b9d2c2;background:#f2f8f4' : ''}">
-              <span><strong>${escapeHtml(entry.title || '（无标题）')}</strong><code>${escapeHtml(entry.id)}</code></span>
-              <span class="badge ${entry.origin}">${entry.origin === 'authored' ? '手工' : '素材'}</span>
-            </button>`,
-          )
-          .join(''),
-      )
+      groups.push(items.map(renderButton).join(''))
     }
   }
   const other = entries.filter((entry) => !KIND_ORDER.some((kind) => entry.id.startsWith(`${kind}:`)))
   if (other.length > 0) {
     groups.push('<div class="target-group-title">其他</div>')
-    groups.push(
-      other
-        .map(
-          (entry) => `<button type="button" class="target-button" data-target-id="${escapeHtml(entry.id)}">
-            <span><strong>${escapeHtml(entry.title || '（无标题）')}</strong><code>${escapeHtml(entry.id)}</code></span>
-            <span class="badge ${entry.origin}">${entry.origin === 'authored' ? '手工' : '素材'}</span>
-          </button>`,
-        )
-        .join(''),
-    )
+    groups.push(other.map(renderButton).join(''))
   }
   list.innerHTML = groups.join('')
+}
+
+function openRelatedModal() {
+  state.modal = { type: 'related' }
+  renderModal()
 }
 
 function openRefModal({ mode, p, n }) {
@@ -972,6 +1081,30 @@ function renderModal() {
     return
   }
   const modal = state.modal
+  if (modal.type === 'related') {
+    const count = Array.isArray(state.working?.related) ? state.working.related.length : 0
+    root.innerHTML = `<div class="modal-backdrop" data-modal-backdrop="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="选择关联词条">
+        <div class="modal-header">
+          <h3>选择关联词条（已选 ${count} 条）</h3>
+          <button type="button" class="icon-btn" data-close-modal="true" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="muted tip" style="margin:0 0 8px">点击即可添加或取消关联，已自动排除当前词条自身。</p>
+          <input id="ref-search" type="search" placeholder="搜索标题、ID 或别名" autocomplete="off" />
+          <div id="ref-target-list" class="target-list" style="margin-top:8px"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn primary small" data-close-modal="true">完成</button>
+        </div>
+      </div>
+    </div>`
+    renderRefTargets('')
+    const search = $('#ref-search')
+    search.addEventListener('input', () => renderRefTargets(search.value))
+    requestAnimationFrame(() => search.focus())
+    return
+  }
   root.innerHTML = `<div class="modal-backdrop" data-modal-backdrop="true">
     <div class="modal" role="dialog" aria-modal="true" aria-label="${modal.mode === 'edit' ? '修改引用' : '插入引用'}">
       <div class="modal-header">
@@ -998,9 +1131,29 @@ function closeModal() {
   renderModal()
 }
 
+function toggleRelatedTarget(targetId) {
+  if (!state.working || targetId === state.working.id) return
+  const current = Array.isArray(state.working.related) ? [...state.working.related] : []
+  const index = current.indexOf(targetId)
+  if (index === -1) current.push(targetId)
+  else current.splice(index, 1)
+  if (current.length > 0) state.working.related = current
+  else delete state.working.related
+  markDirty()
+  renderEditor()
+  const title = $('.modal-header h3')
+  if (title) title.textContent = `选择关联词条（已选 ${current.length} 条）`
+  const search = $('#ref-search')
+  renderRefTargets(search?.value ?? '')
+}
+
 function chooseRefTarget(targetId) {
   const modal = state.modal
   if (!modal) return
+  if (modal.type === 'related') {
+    toggleRelatedTarget(targetId)
+    return
+  }
   const label = ($('#ref-label')?.value ?? '').trim()
   const node = label ? { type: 'ref', target: targetId, label } : { type: 'ref', target: targetId }
   if (!Array.isArray(state.working.body)) state.working.body = []

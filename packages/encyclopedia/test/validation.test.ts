@@ -118,6 +118,73 @@ test('validateEntries 检查空的引用目标与错误的节点', () => {
   assert.ok(issues.some((issue) => issue.code === 'invalid-node'))
 })
 
+test('related 字段校验：不存在的目标、重复项、非数组与循环引用（含自引用及跨 body/related）', () => {
+  const compiledMissing = compileEntries({
+    assets: [],
+    drafts: [
+      { id: 'concept:a', title: 'A', related: ['concept:missing', 'concept:missing'] },
+    ],
+  })
+  assert.ok(
+    compiledMissing.issues.some(
+      (issue) =>
+        issue.code === 'unresolved-ref' &&
+        issue.entryId === 'concept:a' &&
+        issue.target === 'concept:missing',
+    ),
+  )
+  // compileEntries 对 related 自动去重
+  assert.deepEqual(
+    compiledMissing.entries.find((entry) => entry.id === 'concept:a')?.related,
+    ['concept:missing'],
+  )
+
+  const compiledCycle = compileEntries({
+    assets: [],
+    drafts: [
+      { id: 'concept:self', title: 'Self', related: ['concept:self'] },
+      { id: 'concept:x', title: 'X', body: [paragraph(ref('concept:y'))] },
+      { id: 'concept:y', title: 'Y', related: ['concept:x'] },
+    ],
+  })
+  const cycleIssues = compiledCycle.issues.filter((issue) => issue.code === 'cycle')
+  assert.equal(cycleIssues.length, 2)
+  assert.ok(cycleIssues.some((issue) => /concept:self → concept:self/.test(issue.message)))
+  assert.ok(cycleIssues.some((issue) => /concept:x → concept:y → concept:x/.test(issue.message)))
+
+  const badRelated = 'concept:b' as unknown as readonly string[]
+  const compiledBad = compileEntries({
+    assets: [],
+    drafts: [{ id: 'concept:bad', title: 'Bad', related: badRelated }],
+  })
+  assert.ok(compiledBad.issues.some((issue) => issue.code === 'invalid-related'))
+  assert.equal(compiledBad.entries.some((entry) => entry.id === 'concept:bad'), false)
+
+  // validateEntries 直接检查未去重的 related
+  const dupIssues = validateEntries(
+    [
+      {
+        id: 'concept:dup',
+        title: 'Dup',
+        aliases: [],
+        body: [],
+        related: ['concept:target', 'concept:target'],
+        origin: 'authored',
+      },
+      makeEntry('concept:target'),
+    ],
+    [],
+  )
+  assert.ok(
+    dupIssues.some(
+      (issue) =>
+        issue.code === 'duplicate-related' &&
+        issue.entryId === 'concept:dup' &&
+        issue.target === 'concept:target',
+    ),
+  )
+})
+
 test('createEntryIndex 按标识返回词条', () => {
   const entries = [
     makeEntry('concept:a', [paragraph(text('A'))]),

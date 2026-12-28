@@ -24,6 +24,7 @@
     "preview:assets": "node --import tsx packages/game-assets/scripts/build-preview.ts",
     "preview:encyclopedia": "node --import tsx packages/encyclopedia/scripts/build-preview.ts",
     "encyclopedia:editor": "node --import tsx packages/encyclopedia/editor/server.ts",
+    "encyclopedia:migrate-related": "node --import tsx packages/encyclopedia/scripts/migrate-related.ts",
     "check:schemas": "node --import tsx scripts/check-schemas.ts",
     "build:reference": "node --import tsx packages/game-assets/scripts/build-package.ts",
     "release:prepare": "node --import tsx scripts/prepare-release.ts",
