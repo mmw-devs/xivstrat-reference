@@ -1,0 +1,12 @@
+{
+  "id": "concept:four-four-stack",
+  "title": "四四分摊",
+  "body": [
+    [
+      {
+        "type": "text",
+        "text": "四人一组进行分摊。"
+      }
+    ]
+  ]
+}

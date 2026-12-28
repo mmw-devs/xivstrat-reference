@@ -8,12 +8,12 @@ import {
 } from '../src/entries.ts'
 import type { EntryDraft, Paragraph, RefNode } from '../src/types.ts'
 
-const RELATED_HEADER_PATTERN = /^相关概念[：:]\s*$/u
+const RELATED_HEADER_PATTERN = /^相关(?:概念|词条)[：:]\s*$/u
 const SEPARATOR_PATTERN = /^[\s、，,;；]+$/u
 
 /**
- * 判断一个段落是否为旧版手写的“相关概念：……”独立段落：
- * - 首节点为 text 且匹配 `/^相关概念[：:]\s*$/u`
+ * 判断一个段落是否为旧版手写的“相关概念：……”或“相关词条：……”独立段落：
+ * - 首节点为 text 且匹配 `/^相关(?:概念|词条)[：:]\s*$/u`
  * - 后续节点仅为 ref 或纯分隔符文本（`[\s、，,;；]+`）
  * - 至少包含 1 个 ref 节点
  */

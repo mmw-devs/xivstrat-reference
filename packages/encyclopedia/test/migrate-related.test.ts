@@ -10,10 +10,17 @@ import {
 } from '../scripts/migrate-related.ts'
 import type { EntryDraft } from '../src/types.ts'
 
-test('isRelatedConceptsParagraph 精确匹配独立“相关概念：”段落', () => {
+test('isRelatedConceptsParagraph 精确匹配独立“相关概念：”与“相关词条：”段落', () => {
   assert.equal(
     isRelatedConceptsParagraph([
       { type: 'text', text: '相关概念：' },
+      { type: 'ref', target: 'concept:a' },
+    ]),
+    true,
+  )
+  assert.equal(
+    isRelatedConceptsParagraph([
+      { type: 'text', text: '相关词条：' },
       { type: 'ref', target: 'concept:a' },
     ]),
     true,
