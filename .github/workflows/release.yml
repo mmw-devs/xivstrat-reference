@@ -2,12 +2,18 @@ name: Release reference
 
 on:
   push:
+    branches: [main]
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
   id-token: write
+
+concurrency:
+  group: release-reference
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -27,46 +33,97 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Determine release version and whether to publish
+        id: meta
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION=$(node -p "require('./packages/game-assets/package.json').version")
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+            IS_TAG_PUSH="true"
+          else
+            TAG="v${VERSION}"
+            IS_TAG_PUSH="false"
+          fi
+
+          TAG_EXISTS="false"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            TAG_EXISTS="true"
+          fi
+
+          NPM_PUBLISHED="false"
+          if npm view "@mmw-devs/xivstrat-reference@${VERSION}" version >/dev/null 2>&1; then
+            NPM_PUBLISHED="true"
+          fi
+
+          SHOULD_RELEASE="true"
+          if [ "$IS_TAG_PUSH" = "true" ]; then
+            if [ "$NPM_PUBLISHED" = "true" ]; then
+              echo "::error::@mmw-devs/xivstrat-reference@${VERSION} 已发布，禁止覆盖；请提升版本号后重新发布"
+              exit 1
+            fi
+          else
+            if [ "$TAG_EXISTS" = "true" ] || [ "$NPM_PUBLISHED" = "true" ]; then
+              echo "跳过自动发布：${TAG} 已存在（tag=${TAG_EXISTS}，npm=${NPM_PUBLISHED}）。如需发新版本，请提升 packages/game-assets/package.json 的 version 并准备 releases/ 快照。"
+              SHOULD_RELEASE="false"
+            fi
+          fi
+
+          {
+            echo "version=${VERSION}"
+            echo "tag=${TAG}"
+            echo "is_tag_push=${IS_TAG_PUSH}"
+            echo "should_release=${SHOULD_RELEASE}"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
+        if: steps.meta.outputs.should_release == 'true'
         run: npm ci
 
       - name: Verify
+        if: steps.meta.outputs.should_release == 'true'
         run: npm run check
 
       - name: Verify release snapshot and tag version
-        run: npm run check:releases -- --release --tag "$GITHUB_REF_NAME"
-
-      - name: Refuse to overwrite a published npm version
-        run: |
-          VERSION=$(node -p "require('./packages/game-assets/package.json').version")
-          if npm view "@mmw-devs/xivstrat-reference@$VERSION" version >/dev/null 2>&1; then
-            echo "::error::@mmw-devs/xivstrat-reference@$VERSION 已发布，禁止覆盖；请提升版本号后重新发布"
-            exit 1
-          fi
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: npm run check:releases -- --release --tag "$RELEASE_TAG"
 
       - name: Build release artifacts
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          GITHUB_REF_NAME: ${{ steps.meta.outputs.tag }}
         run: npm run build:reference && npm run build:encyclopedia && npm run check:generated && npm run release:manifest
 
       - name: Publish @mmw-devs/xivstrat-reference to npm
+        if: steps.meta.outputs.should_release == 'true'
         run: npm publish --workspace packages/game-assets --access public --provenance
 
       - name: Create GitHub release
+        if: steps.meta.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          TARGET_SHA: ${{ github.sha }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
+          gh release create "$RELEASE_TAG" \
+            --target "$TARGET_SHA" \
             packages/game-assets/dist/registry.json \
-            "releases/v${VERSION}/migration.json" \
+            "releases/v${RELEASE_VERSION}/migration.json" \
             packages/encyclopedia/dist/encyclopedia.json \
             release-manifest.json \
-            --title "$GITHUB_REF_NAME" \
+            --title "$RELEASE_TAG" \
             --notes "发布产物：素材目录快照 registry.json、当前版本迁移清单 migration.json、百科数据 encyclopedia.json（校验与版本清单见 release-manifest.json）。"
 
       - name: Notify site repository
+        if: steps.meta.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ steps.meta.outputs.tag }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "::warning::SITE_DISPATCH_TOKEN 未配置，跳过对 xivstrat-site 的事件通知；可稍后手动触发同步。"
