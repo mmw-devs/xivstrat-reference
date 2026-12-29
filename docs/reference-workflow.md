@@ -2,7 +2,7 @@
 
 这份规范管理 XivStrat 资料仓库（`xivstrat-reference`）里的两类源资料：**游戏素材目录**（数据在 `data/game-assets/`，工具在 `packages/game-assets/`，记录游戏对象和站点图片素材的名称、图标、说明与来源）和**百科词条**（人工词条在 `data/encyclopedia/`，工具在 `packages/encyclopedia/`，把素材目录编译成百科基础词条并保存人工撰写的补充与独立概念）。
 
-一次改动从贡献者开分支开始，经提交请求（Pull Request）和自动化校验（`verify`），由评审人确认后合入 `main`。发布时，本仓库把素材目录以 npm 包 `@mmw-devs/xivstrat-reference` 发布，把百科源编译成 `encyclopedia.json`，并生成素材目录快照、当前版本迁移清单和版本清单 `release-manifest.json`；**攻略站**（`xivstrat-site`）按固定版本消费百科发布产物，只保留页面、站点目录和攻略正文。下面说的「素材」「词条」「发布产物」「迁移清单」都指这几样东西：迁移清单是 `releases/v<版本>/migration.json`，记录上一版到当前版之间素材引用（`类别:内容键`）如何改写或需要人工处理。
+一次改动从贡献者基于 `develop` 开分支开始，经提交请求（Pull Request）和自动化校验（`verify`），由评审人确认后合入开发分支 `develop`；积累一定内容后，再统一通过 `develop → main` 发布 PR 合入 `main` 触发发布。发布时，本仓库把素材目录以 npm 包 `@mmw-devs/xivstrat-reference` 发布，把百科源编译成 `encyclopedia.json`，并生成素材目录快照、当前版本迁移清单和版本清单 `release-manifest.json`；**攻略站**（`xivstrat-site`）按固定版本消费百科发布产物，只保留页面、站点目录和攻略正文。下面说的「素材」「词条」「发布产物」「迁移清单」都指这几样东西：迁移清单是 `releases/v<版本>/migration.json`，记录上一版到当前版之间素材引用（`类别:内容键`）如何改写或需要人工处理。
 
 ## 1. 资料放在哪里
 
@@ -72,9 +72,10 @@
 ## 5. 提交边界
 
 - **一次提交请求只做一件事。** 素材目录改动、百科词条改动、工具/规则改动分开提交；需要同时改素材和词条的改动，先合入素材改动，再开词条提交请求。
-- **分支命名**：`assets/<主题>`、`encyclopedia/<主题>`、`tooling/<主题>`；合入前 `main` 必须保持可验证。
+- **双分支与保护规则**：仓库默认分支为 `develop`，与 `main` 均启用分支保护（必须通过 PR、`verify` 必过、禁止强推与删除、`enforce_admins` 开启）。`develop` 开启线性历史限制（功能 PR 使用 Squash / Rebase 合并）；`main` 关闭线性历史限制，且 CI 的 `verify` 检查限制 `main` 仅接受来自本仓库 `develop`、`release/*` 或 `hotfix/*` 的 PR（使用 **Merge Commit** 合并，保持与 `develop` 历史连通）。
+- **分支命名**：日常功能分支为 `assets/<主题>`、`encyclopedia/<主题>`、`tooling/<主题>`（基于并合入 `develop`）；发布与紧急修复分支为 `release/v<版本>`、`hotfix/<主题>`；合入前目标分支必须保持可验证。
 - **提交信息**用一句话说清对象和动作，例如 `assets(buff): 补充 215520 的图标`、`encyclopedia(buff): 新增 215520 词条`；不要写「更新数据」这类看不出改了什么的信息。
-- 任何改动都必须经过提交请求和 `verify` 工作流；不要直接向 `main` 推送，也不要提交 `node_modules/`、`dist/` 或本地编辑器生成的临时文件。
+- 任何改动都必须经过提交请求和 `verify` 工作流；不要直接向 `develop` 或 `main` 推送，也不要提交 `node_modules/`、`dist/` 或本地编辑器生成的临时文件。
 
 ## 6. 评审与自动化
 
@@ -87,15 +88,15 @@
 
 ## 7. 发布与同步到攻略站
 
-1. 素材目录或工具准备发布新版本时，先在提交请求里提升 `packages/game-assets/package.json` 的版本号，并在仓库根目录运行：
+1. 素材目录、百科词条或工具在 `develop` 上积累完成准备统一发布新版本时，先在合入 `develop` 的 PR 中提升 `packages/game-assets/package.json` 的版本号，并在仓库根目录运行：
 
    ```bash
    pnpm run release:prepare      # 对比上一版快照，生成 releases/v<版本>/registry.json、migration.json，更新 releases/index.json
    pnpm run check:releases       # 校验快照哈希、版本链、迁移条目与图标不可变规则
    ```
 
-   `release:prepare` 自动生成能从数据判断的迁移条目：同类别同 `gameId` 唯一匹配的改名（`rename`）、`replacedBy` 替换（`replace`）、多个旧引用指向同一新引用的合并（`merge`）。拆分成多个目标（`split`）、退役（`retire`）以及同键名称或 `gameId` 变化（`semantic-change`）不能自动判断，脚本会报错或生成待补条目，需要人工编辑 `releases/manual/v<版本>.json`（结构为 `{"entries":[...]}`，字段与迁移清单条目一致）补好目标与说明后重新运行 `release:prepare`。上一版快照和迁移清单一经发布不再修改；`releases/` 与新版本数据在同一提交请求里评审合入。
-2. 合入 `main` 后，由维护者在通过的提交上打与包版本一致的 `v*` 标签（例如包版本 `0.3.0` 对应 `v0.3.0`）。`release.yml` 会重新跑 `pnpm run check` 和 `pnpm run check:releases -- --release --tag "$GITHUB_REF_NAME"`，确认标签与版本一致、当前数据与最新快照一致、已发布版本的文件没有被改动，并用 `npm view` 拒绝覆盖已发布的 npm 版本。
+   `release:prepare` 自动生成能从数据判断的迁移条目：同类别同 `gameId` 唯一匹配的改名（`rename`）、`replacedBy` 替换（`replace`）、多个旧引用指向同一新引用的合并（`merge`）。拆分成多个目标（`split`）、退役（`retire`）以及同键名称或 `gameId` 变化（`semantic-change`）不能自动判断，脚本会报错或生成待补条目，需要人工编辑 `releases/manual/v<版本>.json`（结构为 `{"entries":[...]}`，字段与迁移清单条目一致）补好目标与说明后重新运行 `release:prepare`。上一版快照和迁移清单一经发布不再修改；`releases/` 与新版本数据在同一提交请求里评审合入 `develop`。
+2. 发起 `develop → main` 发布 PR（`verify` 会校验来源分支必须是 `develop`、`release/*` 或 `hotfix/*`），通过后使用 **Merge Commit** 合入 `main`（避免 `develop` 与 `main` 分叉）。合入 `main` 后，`release.yml` 会自动检测 `packages/game-assets/package.json` 中的新版本是否尚未发布（也兼容维护者在 `main` 上推送与包版本一致的 `v*` 标签触发），重新跑 `pnpm run check` 和 `pnpm run check:releases -- --release --tag "$RELEASE_TAG"`，确认标签与版本一致、当前数据与最新快照一致、已发布版本的文件没有被改动，并用 `npm view` 拒绝覆盖已发布的 npm 版本。
 3. `release.yml` 构建 `packages/game-assets/dist/`、`encyclopedia.json` 与 `release-manifest.json`，先用 `pnpm --filter @mmw-devs/xivstrat-reference pack` 打包，再执行 `npm publish /tmp/npm-pack/*.tgz --access public --provenance` 发布 `@mmw-devs/xivstrat-reference`。npm 包默认入口是浏览器安全的 `dist/public.js`（数据与迁移清单在构建期内联，不依赖 Node 内置模块），另导出 `registry.json`、`migrations.json` 与 Node 维护入口 `./source`。
 4. npm 发布需要 npm Trusted Publishing（OIDC）：工作流已配置 `id-token: write`，还需在 npmjs 的 `@mmw-devs/xivstrat-reference` 包设置中配置 GitHub Actions 可信发布者（仓库 `mmw-devs/xivstrat-reference`、工作流 `release.yml`）。不配置长期 `NPM_TOKEN`；未配置可信发布者时发布步骤会失败。npm 版本发布后不可覆盖，修正内容必须提升版本号后重新打标签发布。
 5. 随后创建 GitHub 发布，资产为 `registry.json`（当前版本素材目录快照）、`migration.json`（当前版本迁移清单）、`encyclopedia.json`（百科数据）与 `release-manifest.json`（标签、词条数、素材快照与迁移清单的 SHA-256 及计数）。`release-manifest.json` 同时保留历史字段 `formatVersion`、`entries`、`encyclopedia`，并在 `reference` 下记录素材包版本、快照与迁移清单元数据。

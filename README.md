@@ -47,10 +47,10 @@ pnpm run encyclopedia:editor    # 启动本地百科词条编辑器（127.0.0.1:
 
 ## 提交与发布
 
-- 所有改动通过分支和提交请求（Pull Request）合入 `main`，合并前必须通过 `verify` 工作流。
-- 素材目录与百科词条的改动分开提交，用各自的提交模板说明数据来源和校验范围。
-- 当素材目录需要发布新版本时，在合入前提升 `packages/game-assets/package.json` 的版本号，运行 `pnpm run release:prepare` 生成或更新 `releases/v<版本>/` 下的目录快照与迁移清单，检查自动迁移条目并补齐无法自动生成的说明，然后把 `releases/` 改动一起合入。
-- 发布时在合入后的提交上打与版本号一致的 `v*` 标签（例如版本 `0.3.0` 对应标签 `v0.3.0`）。`release.yml` 重新跑校验、拒绝覆盖已发布的 npm 版本、发布 npm 包、构建 `encyclopedia.json` 与 `release-manifest.json`，创建带素材快照、迁移清单、百科数据与版本清单的 GitHub 发布，并在配置了 `SITE_DISPATCH_TOKEN` 时向攻略站发送 `reference-release` 事件。
+- 本仓库使用双分支发布模型，默认分支为 `develop`：`develop` 与 `main` 均已启用分支保护（强制通过 PR、必过 `verify` 检查、禁止强推与删除、管理员同样受约束）。
+- 日常改动（素材目录、百科词条、工具与规则）从 `develop` 切出功能分支，通过 PR 合入 `develop`（采用 Squash / Rebase 合并以保持线性历史）。素材目录与百科词条的改动分开提交，用各自的提交模板说明数据来源和校验范围。
+- 准备发布新版本时：先在 `develop`（或从 `develop` 切出的 `release/v<版本>` 分支并先合入 `develop`）提升 `packages/game-assets/package.json` 的版本号，运行 `pnpm run release:prepare` 生成或更新 `releases/v<版本>/` 下的目录快照与迁移清单，检查自动迁移条目并补齐无法自动生成的说明，连同快照一并合入 `develop`。
+- 积累完本期需要发布的内容后，创建 `develop → main` 的发布 PR（`verify` 会校验来源分支仅允许 `develop`、`release/*` 或 `hotfix/*`），通过检查后使用 **Merge Commit** 合入 `main`（避免 `develop` 与 `main` 分叉）。合入 `main` 后，`release.yml` 会自动检测新版本、重新跑校验、拒绝覆盖已发布的 npm 版本、发布 `@mmw-devs/xivstrat-reference` 到 npm、构建 `encyclopedia.json` 与 `release-manifest.json`，创建带素材快照、迁移清单、百科数据与版本清单的 GitHub 发布，并在配置了 `SITE_DISPATCH_TOKEN` 时向攻略站发送 `reference-release` 事件（也兼容在 `main` 上推送 `v*` 标签触发）。
 - npm 发布走 npm Trusted Publishing（OIDC）：工作流需要 `id-token: write` 权限，且需在 npmjs 的 `@mmw-devs/xivstrat-reference` 包设置中配置 GitHub Actions 可信发布者（仓库 `mmw-devs/xivstrat-reference`、工作流 `release.yml`）；不需要也不应配置长期 npm 令牌。
 - 攻略站收到事件后从本仓库最新发布的版本下载百科数据与发布清单，核对后更新锁定文件与数据快照，经自己的校验后合入。素材 npm 包可直接从 npm 安装，浏览器端入口为包默认导出。
 
