@@ -25,9 +25,21 @@ test('M11S 相关真实词条已加入百科并全部可解析', () => {
     compiled.issues.filter((issue) => issue.code === 'duplicate-term'),
     [],
   )
-  assert.equal(compiled.entries.length, 123)
+  assert.equal(compiled.entries.length, 77)
   assert.equal(compiled.entries.filter((entry) => entry.origin === 'authored').length, 28)
-  assert.equal(compiled.entries.filter((entry) => entry.origin === 'catalog').length, 95)
+  assert.equal(compiled.entries.filter((entry) => entry.origin === 'catalog').length, 49)
+
+  // 具体职业等无说明纯素材不进入百科词条
+  for (const jobId of ['job:dnc', 'job:smn', 'job:pld']) {
+    assert.equal(compiled.entries.some((entry) => entry.id === jobId), false, jobId)
+  }
+  for (const term of ['舞者', '召唤']) {
+    assert.equal(
+      compiled.entries.some((entry) => entry.title === term || entry.aliases.includes(term)),
+      false,
+      `${term} 不应出现在百科词条中`,
+    )
+  }
 
   const requiredIds = [
     'buff:215020',
@@ -102,9 +114,9 @@ test('编译后的数据形态可直接序列化给渲染器消费', () => {
   assert.deepEqual(errors, [])
   assert.equal(data.formatVersion, 2)
   assert.equal(data.generator, 'packages/encyclopedia/scripts/build-data.ts')
-  assert.equal(data.entries.length, 123)
+  assert.equal(data.entries.length, 77)
   const roundTrip = JSON.parse(JSON.stringify(data))
-  assert.equal(roundTrip.entries.length, 123)
+  assert.equal(roundTrip.entries.length, 77)
 
   // 「分摊」「物理伤害」「魔法伤害」「二二分摊」「四四分摊」「T」「H」「D」「法系」「近战」「远敏」均唯一匹配
   const uniqueTermTargets = [
