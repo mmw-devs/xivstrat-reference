@@ -21,13 +21,13 @@ if (tag !== `v${version}`) {
   throw new Error(`发布标签 ${tag} 与素材包版本 v${version} 不一致`)
 }
 if (!fs.existsSync(dataFile)) {
-  throw new Error(`缺少编译后的百科数据：${dataFile}；请先运行 npm run build:encyclopedia`)
+  throw new Error(`缺少编译后的百科数据：${dataFile}；请先运行 pnpm run build:encyclopedia`)
 }
 if (!fs.existsSync(referenceRegistryFile)) {
-  throw new Error(`缺少素材目录快照：${referenceRegistryFile}；请先运行 npm run build:reference`)
+  throw new Error(`缺少素材目录快照：${referenceRegistryFile}；请先运行 pnpm run build:reference`)
 }
 if (!fs.existsSync(referenceMigrationFile)) {
-  throw new Error(`缺少当前版本迁移清单：${referenceMigrationFile}；请先运行 npm run release:prepare`)
+  throw new Error(`缺少当前版本迁移清单：${referenceMigrationFile}；请先运行 pnpm run release:prepare`)
 }
 
 const bytes = fs.readFileSync(dataFile)

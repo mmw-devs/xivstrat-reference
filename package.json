@@ -4,19 +4,17 @@
   "private": true,
   "type": "module",
   "description": "XivStrat 资料仓库：游戏素材目录与百科词条",
+  "packageManager": "pnpm@10.33.0",
   "engines": {
     "node": ">=24"
   },
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
-    "typecheck": "npm run build:reference && tsc -p packages/game-assets/tsconfig.json --noEmit && tsc -p packages/encyclopedia/tsconfig.json --noEmit",
-    "test:game-assets": "npm run build:reference && node --import tsx packages/game-assets/scripts/check.ts && node --import tsx --test packages/game-assets/test/*.test.ts",
+    "typecheck": "pnpm run build:reference && tsc -p packages/game-assets/tsconfig.json --noEmit && tsc -p packages/encyclopedia/tsconfig.json --noEmit",
+    "test:game-assets": "pnpm run build:reference && node --import tsx packages/game-assets/scripts/check.ts && node --import tsx --test packages/game-assets/test/*.test.ts",
     "assets:check": "node --import tsx packages/game-assets/scripts/check.ts",
     "assets:new": "node --import tsx packages/game-assets/scripts/new-asset.ts",
     "test:encyclopedia": "node --import tsx packages/encyclopedia/scripts/check.ts && node --import tsx --test packages/encyclopedia/test/*.test.ts",
-    "check": "npm run check:schemas && npm run typecheck && npm run test:game-assets && npm run test:encyclopedia && npm run check:releases",
+    "check": "pnpm run check:schemas && pnpm run typecheck && pnpm run test:game-assets && pnpm run test:encyclopedia && pnpm run check:releases",
     "check:icons": "node --import tsx packages/game-assets/scripts/check.ts --online",
     "build:encyclopedia": "node --import tsx packages/encyclopedia/scripts/build-data.ts",
     "check:generated": "node --import tsx packages/encyclopedia/scripts/build-data.ts --check",

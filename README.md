@@ -24,32 +24,32 @@
 
 ## 本地命令
 
-环境要求：Node.js ≥ 24，使用 npm。
+环境要求：Node.js ≥ 24，使用 pnpm（版本锁定于 `package.json` 的 `packageManager` 字段：`pnpm@10.33.0`）。
 
 ```bash
-npm ci
-npm run check                  # 结构校验 + 类型检查 + 素材目录与百科包全部测试
-npm run check:schemas          # 只校验源数据文件的 JSON 结构
-npm run assets:check           # 只跑素材目录自检
-npm run assets:new -- --kind=buff --key=215520 --source-ref=<依据>  # 新建素材 JSON 骨架
-npm run build:reference        # 生成素材 npm 包的 dist/（浏览器入口与 registry.json/migrations.json）
-npm run build:encyclopedia     # 生成 packages/encyclopedia/dist/encyclopedia.json
-npm run build:icons            # 收集并打包图标与 manifest.json 到 dist/icons/
-npm run check:icons-bundle     # 校验 dist/icons/ 与源数据及历史快照是否完全一致
-npm run release:prepare        # 生成/更新当前版本 releases/v<版本>/{registry,migration}.json
-npm run check:releases         # 校验已保存的发布快照、迁移链与标签不可变规则
-npm run preview:assets         # 生成素材目录浏览页
-npm run preview:encyclopedia   # 生成百科浏览页
-npm run encyclopedia:editor    # 启动本地百科词条编辑器（127.0.0.1:4310）
+pnpm install --frozen-lockfile
+pnpm run check                  # 结构校验 + 类型检查 + 素材目录与百科包全部测试
+pnpm run check:schemas          # 只校验源数据文件的 JSON 结构
+pnpm run assets:check           # 只跑素材目录自检
+pnpm run assets:new -- --kind=buff --key=215520 --source-ref=<依据>  # 新建素材 JSON 骨架
+pnpm run build:reference        # 生成素材 npm 包的 dist/（浏览器入口与 registry.json/migrations.json）
+pnpm run build:encyclopedia     # 生成 packages/encyclopedia/dist/encyclopedia.json
+pnpm run build:icons            # 收集并打包图标与 manifest.json 到 dist/icons/
+pnpm run check:icons-bundle     # 校验 dist/icons/ 与源数据及历史快照是否完全一致
+pnpm run release:prepare        # 生成/更新当前版本 releases/v<版本>/{registry,migration}.json
+pnpm run check:releases         # 校验已保存的发布快照、迁移链与标签不可变规则
+pnpm run preview:assets         # 生成素材目录浏览页
+pnpm run preview:encyclopedia   # 生成百科浏览页
+pnpm run encyclopedia:editor    # 启动本地百科词条编辑器（127.0.0.1:4310）
 ```
 
-`npm run check:icons` 会联网检查图标地址；它不属于必过校验。`npm run assets:check` 会校验非外链图标在本地 `icons/` 目录中是否存在。过渡期如需用 GitHub Pages 托管 `dist/icons/`，在仓库 Settings → Pages 中将 Source 设为 GitHub Actions，并可设置仓库变量 `ENABLE_ICONS_PAGES=true` 以在 `main` 更新时自动部署 `.github/workflows/deploy-icons-pages.yml`。生成物（`dist/`、`packages/game-assets/src/generated/`、`catalog.html`、`encyclopedia.html`）不入库，不要手工修改；`releases/` 下的快照与迁移清单需要入库，但写入后不能修改。
+`pnpm run check:icons` 会联网检查图标地址；它不属于必过校验。`pnpm run assets:check` 会校验非外链图标在本地 `icons/` 目录中是否存在。过渡期如需用 GitHub Pages 托管 `dist/icons/`，在仓库 Settings → Pages 中将 Source 设为 GitHub Actions，并可设置仓库变量 `ENABLE_ICONS_PAGES=true` 以在 `main` 更新时自动部署 `.github/workflows/deploy-icons-pages.yml`。生成物（`dist/`、`packages/game-assets/src/generated/`、`catalog.html`、`encyclopedia.html`）不入库，不要手工修改；`releases/` 下的快照与迁移清单需要入库，但写入后不能修改。
 
 ## 提交与发布
 
 - 所有改动通过分支和提交请求（Pull Request）合入 `main`，合并前必须通过 `verify` 工作流。
 - 素材目录与百科词条的改动分开提交，用各自的提交模板说明数据来源和校验范围。
-- 当素材目录需要发布新版本时，在合入前提升 `packages/game-assets/package.json` 的版本号，运行 `npm run release:prepare` 生成或更新 `releases/v<版本>/` 下的目录快照与迁移清单，检查自动迁移条目并补齐无法自动生成的说明，然后把 `releases/` 改动一起合入。
+- 当素材目录需要发布新版本时，在合入前提升 `packages/game-assets/package.json` 的版本号，运行 `pnpm run release:prepare` 生成或更新 `releases/v<版本>/` 下的目录快照与迁移清单，检查自动迁移条目并补齐无法自动生成的说明，然后把 `releases/` 改动一起合入。
 - 发布时在合入后的提交上打与版本号一致的 `v*` 标签（例如版本 `0.3.0` 对应标签 `v0.3.0`）。`release.yml` 重新跑校验、拒绝覆盖已发布的 npm 版本、发布 npm 包、构建 `encyclopedia.json` 与 `release-manifest.json`，创建带素材快照、迁移清单、百科数据与版本清单的 GitHub 发布，并在配置了 `SITE_DISPATCH_TOKEN` 时向攻略站发送 `reference-release` 事件。
 - npm 发布走 npm Trusted Publishing（OIDC）：工作流需要 `id-token: write` 权限，且需在 npmjs 的 `@mmw-devs/xivstrat-reference` 包设置中配置 GitHub Actions 可信发布者（仓库 `mmw-devs/xivstrat-reference`、工作流 `release.yml`）；不需要也不应配置长期 npm 令牌。
 - 攻略站收到事件后从本仓库最新发布的版本下载百科数据与发布清单，核对后更新锁定文件与数据快照，经自己的校验后合入。素材 npm 包可直接从 npm 安装，浏览器端入口为包默认导出。

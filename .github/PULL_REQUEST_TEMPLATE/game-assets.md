@@ -13,7 +13,7 @@
 
 ## 校验
 
-- [ ] `npm run check`
-- [ ] 如需检查外链图标，已人工查看 `npm run check:icons` 的结果
+- [ ] `pnpm run check`
+- [ ] 如需检查外链图标，已人工查看 `pnpm run check:icons` 的结果
 - [ ] 没有混入百科词条或无关的工具改动
 - [ ] 没有提交 `dist/`、预览 HTML 或无关的格式重排

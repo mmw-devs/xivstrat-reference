@@ -19,12 +19,12 @@
   },
   "scripts": {
     "build": "node --import tsx scripts/build-package.ts",
-    "prepack": "npm run build",
+    "prepack": "pnpm run build",
     "check": "node --import tsx scripts/check.ts",
     "check:icons": "node --import tsx scripts/check.ts --online",
     "preview": "node --import tsx scripts/build-preview.ts",
     "preview:check": "node --import tsx scripts/build-preview.ts --check",
-    "test": "npm run build && node --import tsx scripts/check.ts && node --import tsx --test test/*.test.ts"
+    "test": "pnpm run build && node --import tsx scripts/check.ts && node --import tsx --test test/*.test.ts"
   },
   "main": "./dist/public.js",
   "types": "./dist/public.d.ts",
