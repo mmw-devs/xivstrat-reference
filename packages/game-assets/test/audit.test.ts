@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { auditCatalog, rawRecordsByKind } from '../src/audit.ts'
 import type { AssetKind, AssetRecord } from '../src/types.ts'
@@ -105,4 +108,36 @@ test('目录自检接受带内容哈希的版本化图标路径，拒绝格式�
   assert.ok(!nonstandard.includes('changed'))
   assert.ok(nonstandard.includes('badhash'))
   assert.ok(nonstandard.includes('wrongkey'))
+})
+
+test('目录自检在启用文件校验时会报告缺失的本地图标并忽略外链与路径穿越', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xivstrat-audit-icons-'))
+  try {
+    const existing = path.join(tmpDir, 'role', 'present.webp')
+    fs.mkdirSync(path.dirname(existing), { recursive: true })
+    fs.writeFileSync(existing, 'ok')
+
+    const records: Record<AssetKind, readonly AssetRecord[]> = {
+      role: [
+        record({ key: 'present', icons: ['role/present.webp'] }),
+        record({ key: 'missing', icons: ['role/missing.webp'] }),
+        record({ key: 'remote', icons: ['https://example.com/icon.png'] }),
+        record({ key: 'traversal', icons: ['../outside.webp'] }),
+      ],
+      job: [],
+      buff: [],
+      action: [],
+      entity: [],
+      indicator: [],
+    }
+
+    const issues = auditCatalog(records, { checkIconFiles: true, iconsDir: tmpDir })
+    const missingFiles = issues.filter((issue) => issue.code === 'missing-icon-file').map((issue) => issue.key)
+    assert.ok(!missingFiles.includes('present'))
+    assert.ok(!missingFiles.includes('remote'))
+    assert.ok(missingFiles.includes('missing'))
+    assert.ok(missingFiles.includes('traversal'))
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
 })

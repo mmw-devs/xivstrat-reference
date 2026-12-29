@@ -20,6 +20,8 @@
     "check:icons": "node --import tsx packages/game-assets/scripts/check.ts --online",
     "build:encyclopedia": "node --import tsx packages/encyclopedia/scripts/build-data.ts",
     "check:generated": "node --import tsx packages/encyclopedia/scripts/build-data.ts --check",
+    "build:icons": "node --import tsx scripts/build-icons.ts",
+    "check:icons-bundle": "node --import tsx scripts/build-icons.ts --check",
     "release:manifest": "node --import tsx scripts/make-release-manifest.ts",
     "preview:assets": "node --import tsx packages/game-assets/scripts/build-preview.ts",
     "preview:encyclopedia": "node --import tsx packages/encyclopedia/scripts/build-preview.ts",

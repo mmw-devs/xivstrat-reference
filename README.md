@@ -16,9 +16,11 @@
 | `scripts/prepare-release.ts` | 对比上一版快照，生成当前版本的目录快照与迁移清单 |
 | `scripts/release-lib.ts`、`scripts/check-releases.ts` | 发布快照的读取、校验与不可变检查 |
 | `scripts/make-release-manifest.ts` | 发布前计算百科数据、素材快照与迁移清单的版本清单（标签、条目数、SHA-256） |
+| `scripts/build-icons.ts` | 收集当前目录与历史发布引用的 `icons/` 文件，打包到 `dist/icons/` 并生成 `manifest.json` |
 | `docs/reference-workflow.md` | 资料提交、整理、评审与发布规范 |
 | `.github/workflows/ci.yml` | 每个提交请求与主干推送的校验 |
 | `.github/workflows/release.yml` | 标签发布产物并通知攻略站 |
+| `.github/workflows/deploy-icons-pages.yml` | 可选的过渡图床发布工作流（部署 `dist/icons/` 到 GitHub Pages） |
 
 ## 本地命令
 
@@ -32,6 +34,8 @@ npm run assets:check           # 只跑素材目录自检
 npm run assets:new -- --kind=buff --key=215520 --source-ref=<依据>  # 新建素材 JSON 骨架
 npm run build:reference        # 生成素材 npm 包的 dist/（浏览器入口与 registry.json/migrations.json）
 npm run build:encyclopedia     # 生成 packages/encyclopedia/dist/encyclopedia.json
+npm run build:icons            # 收集并打包图标与 manifest.json 到 dist/icons/
+npm run check:icons-bundle     # 校验 dist/icons/ 与源数据及历史快照是否完全一致
 npm run release:prepare        # 生成/更新当前版本 releases/v<版本>/{registry,migration}.json
 npm run check:releases         # 校验已保存的发布快照、迁移链与标签不可变规则
 npm run preview:assets         # 生成素材目录浏览页
@@ -39,7 +43,7 @@ npm run preview:encyclopedia   # 生成百科浏览页
 npm run encyclopedia:editor    # 启动本地百科词条编辑器（127.0.0.1:4310）
 ```
 
-`npm run check:icons` 会联网检查图标地址；它不属于必过校验。生成物（`dist/`、`packages/game-assets/src/generated/`、`catalog.html`、`encyclopedia.html`）不入库，不要手工修改；`releases/` 下的快照与迁移清单需要入库，但写入后不能修改。
+`npm run check:icons` 会联网检查图标地址；它不属于必过校验。`npm run assets:check` 会校验非外链图标在本地 `icons/` 目录中是否存在。过渡期如需用 GitHub Pages 托管 `dist/icons/`，在仓库 Settings → Pages 中将 Source 设为 GitHub Actions，并可设置仓库变量 `ENABLE_ICONS_PAGES=true` 以在 `main` 更新时自动部署 `.github/workflows/deploy-icons-pages.yml`。生成物（`dist/`、`packages/game-assets/src/generated/`、`catalog.html`、`encyclopedia.html`）不入库，不要手工修改；`releases/` 下的快照与迁移清单需要入库，但写入后不能修改。
 
 ## 提交与发布
 

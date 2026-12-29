@@ -41,7 +41,7 @@
 | `replacedBy` | 可选 | 退役后的替代条目，格式 `类别:内容键` |
 | `nameVariant` | 可选 | 旧组件给名称用的配色变体，只为兼容保留 |
 
-仓库的 `icons/` 保存去重后的图标文件，按记录中的相对路径存放。旧版外链图标 `buff:214152` 的本地副本为 `icons/external/214152.png`。当前解析器仍使用图片站点，发布流程尚未分发本地图片。完整 URL 和 `pixi/...` 旧路径只存在于 `legacy-icon-allowlist.json` 允许名单中，新增条目不得添加名单项。需要检查外链时单独跑 `npm run check:icons`，它是人工抽查，不是合入的必过项。首版 99 条素材的图标路径作为首个发布快照 `releases/v0.3.0/registry.json` 的基线固定下来；从该版本起，已发布图标路径被其他条目复用、已有条目换图后旧路径被移出 `icons`、或换图仍使用未版本化路径，都会被 `npm run check:releases` 拦住。图片站点上的旧图标文件也必须保留，不能原地覆盖。
+仓库的 `icons/` 保存去重后的图标文件，按记录中的相对路径存放。旧版外链图标 `buff:214152` 的本地副本为 `icons/external/214152.png`。`npm run assets:check` 会强制校验每条非外链图标路径在 `icons/` 中存在对应文件；`npm run build:icons` 会收集当前目录与所有历史 `releases/` 快照引用的相对图标路径，输出到 `dist/icons/` 并生成带大小与 SHA-256 的 `manifest.json`，供图床同步使用（过渡期可启用 `.github/workflows/deploy-icons-pages.yml` 部署到 GitHub Pages：在仓库 Settings → Pages 选 GitHub Actions，并按需设置仓库变量 `ENABLE_ICONS_PAGES=true`；将来切换到 R2/COS 时只需替换部署步骤）。完整 URL 和 `pixi/...` 旧路径只存在于 `legacy-icon-allowlist.json` 允许名单中，新增条目不得添加名单项。需要检查外链时单独跑 `npm run check:icons`，它是人工抽查，不是合入的必过项。首版 99 条素材的图标路径作为首个发布快照 `releases/v0.3.0/registry.json` 的基线固定下来；从该版本起，已发布图标路径被其他条目复用、已有条目换图后旧路径被移出 `icons`、或换图仍使用未版本化路径，都会被 `npm run check:releases` 拦住。图片站点上的旧图标文件也必须保留，不能原地覆盖。
 
 ## 3. 新增或修改一条素材
 
@@ -59,7 +59,7 @@
 5. 内容依据（游戏内截图、补丁页、数据表、社区资料）写进提交请求的「来源与依据」。找不到依据的临时内容先标 `status: retired` 或不要合入，评审人决定。
 6. 一次改动控制在评审人能一次看完的规模；大批量机械改动在描述里给出生成或核对方式。
 
-`npm run assets:check` 会检查结构、键格式与重复、`gameId` 类型、`source`、占位声明、退役说明与图标规范；`npm run check:schemas` 还会把所有数据文件与 `schemas/` 中的结构定义比对。错误必须清零，提醒需要人工判断。提醒不再作为长期修复入口。测试不写死条数，只断言结构与相对关系；新增行为时补能失败的用例。
+`npm run assets:check` 会检查结构、键格式与重复、`gameId` 类型、`source`、占位声明、退役说明、图标规范以及本地 `icons/` 文件存在性；`npm run check:schemas` 还会把所有数据文件与 `schemas/` 中的结构定义比对。错误必须清零，提醒需要人工判断。提醒不再作为长期修复入口。测试不写死条数，只断言结构与相对关系；新增行为时补能失败的用例。
 
 ## 4. 百科词条（人工词条）
 
@@ -112,6 +112,8 @@ npm run check:schemas
 npm run build:reference
 npm run build:encyclopedia
 npm run check:generated
+npm run build:icons
+npm run check:icons-bundle
 npm run check:releases
 npm run preview:assets
 npm run preview:encyclopedia

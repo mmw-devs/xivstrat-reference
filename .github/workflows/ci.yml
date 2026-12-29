@@ -40,3 +40,6 @@ jobs:
 
       - name: Build encyclopedia data and verify it is reproducible
         run: npm run build:encyclopedia && npm run check:generated
+
+      - name: Build icons bundle and verify it is reproducible
+        run: npm run build:icons && npm run check:icons-bundle
