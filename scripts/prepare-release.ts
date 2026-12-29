@@ -47,7 +47,7 @@ function main(): void {
     throw new Error(`版本 ${version} 不是合法 semver；请同步 packages/game-assets/package.json 的版本号`)
   }
   if (pkgVersion !== version) {
-    throw new Error(`包版本 ${pkgVersion} 与 --version ${version} 不一致；请先同步 packages/game-assets/package.json 与 packages/encyclopedia/package.json 的依赖`)
+    throw new Error(`包版本 ${pkgVersion} 与 --version ${version} 不一致；请先更新 packages/game-assets/package.json 的版本号`)
   }
   const indexPath = path.join(repoRoot, 'releases', 'index.json')
   let index: ReleaseIndex

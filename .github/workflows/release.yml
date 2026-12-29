@@ -27,11 +27,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
       - name: Determine release version and whether to publish
         id: meta
@@ -80,23 +83,23 @@ jobs:
 
       - name: Install dependencies
         if: steps.meta.outputs.should_release == 'true'
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Verify
         if: steps.meta.outputs.should_release == 'true'
-        run: npm run check
+        run: pnpm run check
 
       - name: Verify release snapshot and tag version
         if: steps.meta.outputs.should_release == 'true'
         env:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
-        run: npm run check:releases -- --release --tag "$RELEASE_TAG"
+        run: pnpm run check:releases -- --release --tag "$RELEASE_TAG"
 
       - name: Build release artifacts
         if: steps.meta.outputs.should_release == 'true'
         env:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
-        run: npm run build:reference && npm run build:encyclopedia && npm run check:generated && npm run build:icons && npm run check:icons-bundle && npm run release:manifest
+        run: pnpm run build:reference && pnpm run build:encyclopedia && pnpm run check:generated && pnpm run build:icons && pnpm run check:icons-bundle && pnpm run release:manifest
 
       - name: Upload icons bundle artifact
         if: steps.meta.outputs.should_release == 'true'
@@ -107,7 +110,10 @@ jobs:
 
       - name: Publish @mmw-devs/xivstrat-reference to npm
         if: steps.meta.outputs.should_release == 'true'
-        run: npm publish --workspace packages/game-assets --access public --provenance
+        run: |
+          rm -rf /tmp/npm-pack && mkdir -p /tmp/npm-pack
+          pnpm --filter @mmw-devs/xivstrat-reference pack --pack-destination /tmp/npm-pack
+          npm publish /tmp/npm-pack/*.tgz --access public --provenance
 
       - name: Create GitHub release
         if: steps.meta.outputs.should_release == 'true'

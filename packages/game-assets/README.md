@@ -141,9 +141,9 @@ console.log(json.issues)   // 每个问题带 JSON 路径（如 $.steps[0].buff�
 素材包每次发布对应一个不可变版本：
 
 1. 更新 `data/game-assets/`（需要删除或改名旧引用时按上节补迁移说明），把 `packages/game-assets/package.json` 的版本号提升到新版本。
-2. 在仓库根目录运行 `npm run release:prepare`：它对比上一版 `releases/` 快照，校验图标不可变与迁移条目覆盖，生成 `releases/v<新版本>/registry.json`、`migration.json` 并更新 `releases/index.json`。同类别同 `gameId` 唯一匹配的改名、`replacedBy` 替换、多引用合并会自动生成条目；拆分、退役和名称等语义变化需要人工在 `releases/manual/v<版本>.json` 里补写说明（结构为 `{"entries":[...]}`），再重新运行 `release:prepare` 生成迁移清单。
-3. 运行 `npm run check:releases`（发布模式用 `npm run check:releases -- --release --tag v<版本>`）：校验文件哈希、版本链、迁移条目结构、图标路径不可变规则、已发布版本对应 Git 标签后文件未被改动，以及包版本与最新快照、当前数据一致。
-4. 合入并打与包版本一致的 `v<版本>` 标签后，`.github/workflows/release.yml` 会拒绝覆盖已发布的 npm 版本，运行 `npm publish --workspace packages/game-assets --access public --provenance`，再创建带 `registry.json`、`migration.json`、`encyclopedia.json`、`release-manifest.json` 的 GitHub 发布。
+2. 在仓库根目录运行 `pnpm run release:prepare`：它对比上一版 `releases/` 快照，校验图标不可变与迁移条目覆盖，生成 `releases/v<新版本>/registry.json`、`migration.json` 并更新 `releases/index.json`。同类别同 `gameId` 唯一匹配的改名、`replacedBy` 替换、多引用合并会自动生成条目；拆分、退役和名称等语义变化需要人工在 `releases/manual/v<版本>.json` 里补写说明（结构为 `{"entries":[...]}`），再重新运行 `release:prepare` 生成迁移清单。
+3. 运行 `pnpm run check:releases`（发布模式用 `pnpm run check:releases -- --release --tag v<版本>`）：校验文件哈希、版本链、迁移条目结构、图标路径不可变规则、已发布版本对应 Git 标签后文件未被改动，以及包版本与最新快照、当前数据一致。
+4. 合入并打与包版本一致的 `v<版本>` 标签后，`.github/workflows/release.yml` 会拒绝覆盖已发布的 npm 版本，先用 `pnpm --filter @mmw-devs/xivstrat-reference pack` 打包，再运行 `npm publish /tmp/npm-pack/*.tgz --access public --provenance`，再创建带 `registry.json`、`migration.json`、`encyclopedia.json`、`release-manifest.json` 的 GitHub 发布。
 
 npm 发布使用 npm Trusted Publishing（OIDC），流水线已声明 `id-token: write` 权限；首次发布前需要在 npmjs 的 `@mmw-devs/xivstrat-reference` 包设置中配置 GitHub Actions 可信发布者（仓库 `mmw-devs/xivstrat-reference`，工作流 `release.yml`），不需要长期 `NPM_TOKEN`。发布后的 npm 版本不可修改，修正内容只能提升版本号重新发布。
 
@@ -160,10 +160,10 @@ npm 发布使用 npm Trusted Publishing（OIDC），流水线已声明 `id-token
 在仓库根目录运行：
 
 ```bash
-npm run assets:check           # 数据字段自检与旧项目覆盖报告
-npm run preview:assets         # 生成 catalog.html
-npm run test:game-assets       # 构建发布包 + 自检 + 单元测试（含浏览器入口与迁移测试）
-npm run assets:new -- --help   # 查看新增素材参数（实际运行时传 --kind 等参数）
+pnpm run assets:check           # 数据字段自检与旧项目覆盖报告
+pnpm run preview:assets         # 生成 catalog.html
+pnpm run test:game-assets       # 构建发布包 + 自检 + 单元测试（含浏览器入口与迁移测试）
+pnpm run assets:new -- --help   # 查看新增素材参数（实际运行时传 --kind 等参数）
 ```
 
 `assets:check` 会检查：
@@ -173,8 +173,8 @@ npm run assets:new -- --help   # 查看新增素材参数（实际运行时传 -
 - 新图标是否符合 `<kind>/<key>.webp` 或带内容哈希的 `<kind>/<key>@<八位十六进制哈希>.webp`，或是否在只减不增的遗留允许名单中；
 - 与旧项目源码对比五类标识覆盖（旧项目源码不存在时自动跳过；只报告，不阻断）。
 
-错误会以非零退出码结束；提醒不会让检查失败。`--online`（`npm run check:icons`）会请求每个唯一图片地址，需要联网，不属于必过项。
+错误会以非零退出码结束；提醒不会让检查失败。`--online`（`pnpm run check:icons`）会请求每个唯一图片地址，需要联网，不属于必过项。
 
 `scripts/build-preview.ts` 生成的 `catalog.html` 按类别展示全部条目的图标、内容键、游戏标识、名称和说明，支持按名称、内容键、说明搜索。`catalog.html` 不入库；`--check` 在文件缺失或与重新生成结果不一致时以非零退出码结束。
 
-新增素材的骨架由 `npm run assets:new -- --kind=<类别> --key=<内容键> [--game-id=<游戏标识>] --source-ref=<依据>` 生成，详见 `docs/reference-workflow.md`。
+新增素材的骨架由 `pnpm run assets:new -- --kind=<类别> --key=<内容键> [--game-id=<游戏标识>] --source-ref=<依据>` 生成，详见 `docs/reference-workflow.md`。

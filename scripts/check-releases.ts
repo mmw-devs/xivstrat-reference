@@ -166,9 +166,10 @@ function main(): void {
   const encyclopediaPkg = readJson<{ dependencies?: Record<string, string> }>(
     path.join(repoRoot, 'packages', 'encyclopedia', 'package.json'),
   )
-  if (encyclopediaPkg.dependencies?.['@mmw-devs/xivstrat-reference'] !== pkgVersion) {
+  const refDep = encyclopediaPkg.dependencies?.['@mmw-devs/xivstrat-reference']
+  if (refDep !== 'workspace:*' && refDep !== pkgVersion) {
     errors.push(
-      `packages/encyclopedia/package.json 对 @mmw-devs/xivstrat-reference 的依赖版本应与包版本 ${pkgVersion} 一致`,
+      `packages/encyclopedia/package.json 对 @mmw-devs/xivstrat-reference 的依赖应为 workspace:* 或与包版本 ${pkgVersion} 一致`,
     )
   }
   if (index.versions.length === 0) errors.push('releases/index.json 至少应包含一个版本')

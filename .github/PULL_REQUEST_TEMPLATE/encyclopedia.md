@@ -12,9 +12,9 @@
 
 ## 校验
 
-- [ ] `npm run check`
-- [ ] `npm run build:encyclopedia && npm run check:generated`
-- [ ] 已用 `npm run encyclopedia:editor` 确认保存与校验提示
+- [ ] `pnpm run check`
+- [ ] `pnpm run build:encyclopedia && pnpm run check:generated`
+- [ ] 已用 `pnpm run encyclopedia:editor` 确认保存与校验提示
 - [ ] 没有重复素材目录里自动生成的基础正文
 - [ ] 没有混入素材数据或无关的工具改动
 - [ ] 没有提交 `dist/`、预览 HTML 或无关的格式重排

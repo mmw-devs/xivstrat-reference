@@ -31,7 +31,7 @@ const { values } = parseArgs({
 })
 
 if (values.help) {
-  console.log('用法：npm run assets:new -- --kind=<role|job|buff|action|entity|indicator> --key=<内容键> [--game-id=<游戏标识>] [--name=<名称>] [--icon=<路径>] [--description=<说明>] [--notes=<备注>] [--source-type=<game-data|patch-note|manual|legacy>] --source-ref=<可复核位置> [--patch=<版本>]')
+  console.log('用法：pnpm run assets:new -- --kind=<role|job|buff|action|entity|indicator> --key=<内容键> [--game-id=<游戏标识>] [--name=<名称>] [--icon=<路径>] [--description=<说明>] [--notes=<备注>] [--source-type=<game-data|patch-note|manual|legacy>] --source-ref=<可复核位置> [--patch=<版本>]')
   process.exit(0)
 }
 
@@ -70,4 +70,4 @@ if (fs.existsSync(file)) fail(`条目已存在：${path.relative(process.cwd(), 
 fs.mkdirSync(path.dirname(file), { recursive: true })
 fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, 'utf8')
 console.log(`已创建 ${path.relative(process.cwd(), file)}`)
-console.log('请按实际资料补全名称、说明、图标和来源，然后运行 npm run assets:check。')
+console.log('请按实际资料补全名称、说明、图标和来源，然后运行 pnpm run assets:check。')

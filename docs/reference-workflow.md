@@ -9,7 +9,7 @@
 | 想改的东西 | 位置 | 说明 |
 | --- | --- | --- |
 | 一条素材记录 | `data/game-assets/<类别>/<内容键>.json` | 每条素材一个 JSON 文件；类别为 `role`、`job`、`buff`、`action`、`entity`、`indicator` |
-| 素材查询、自检与图标规则 | `packages/game-assets/src/`、`packages/game-assets/scripts/` | 新增素材用 `npm run assets:new -- ...` 生成骨架，再补内容 |
+| 素材查询、自检与图标规则 | `packages/game-assets/src/`、`packages/game-assets/scripts/` | 新增素材用 `pnpm run assets:new -- ...` 生成骨架，再补内容 |
 | 旧图标路径、外链的只减不增名单 | `rules/legacy-icon-allowlist.json` | 只能删除或随记录一起迁移，不能为新条目添加 |
 | 人工补充素材词条 | `data/encyclopedia/overrides/<素材类别>/<内容键>.json` | 补充素材生成的基础词条；用本地编辑器修改 |
 | 独立概念词条 | `data/encyclopedia/entries/<命名空间>/<标识>.json` | 例如 `data/encyclopedia/entries/concept/bait.json`；用本地编辑器修改 |
@@ -41,29 +41,29 @@
 | `replacedBy` | 可选 | 退役后的替代条目，格式 `类别:内容键` |
 | `nameVariant` | 可选 | 旧组件给名称用的配色变体，只为兼容保留 |
 
-仓库的 `icons/` 保存去重后的图标文件，按记录中的相对路径存放。旧版外链图标 `buff:214152` 的本地副本为 `icons/external/214152.png`。`npm run assets:check` 会强制校验每条非外链图标路径在 `icons/` 中存在对应文件；`npm run build:icons` 会收集当前目录与所有历史 `releases/` 快照引用的相对图标路径，输出到 `dist/icons/` 并生成带大小与 SHA-256 的 `manifest.json`，供图床同步使用（过渡期可启用 `.github/workflows/deploy-icons-pages.yml` 部署到 GitHub Pages：在仓库 Settings → Pages 选 GitHub Actions，并按需设置仓库变量 `ENABLE_ICONS_PAGES=true`；将来切换到 R2/COS 时只需替换部署步骤）。完整 URL 和 `pixi/...` 旧路径只存在于 `legacy-icon-allowlist.json` 允许名单中，新增条目不得添加名单项。需要检查外链时单独跑 `npm run check:icons`，它是人工抽查，不是合入的必过项。首版 99 条素材的图标路径作为首个发布快照 `releases/v0.3.0/registry.json` 的基线固定下来；从该版本起，已发布图标路径被其他条目复用、已有条目换图后旧路径被移出 `icons`、或换图仍使用未版本化路径，都会被 `npm run check:releases` 拦住。图片站点上的旧图标文件也必须保留，不能原地覆盖。
+仓库的 `icons/` 保存去重后的图标文件，按记录中的相对路径存放。旧版外链图标 `buff:214152` 的本地副本为 `icons/external/214152.png`。`pnpm run assets:check` 会强制校验每条非外链图标路径在 `icons/` 中存在对应文件；`pnpm run build:icons` 会收集当前目录与所有历史 `releases/` 快照引用的相对图标路径，输出到 `dist/icons/` 并生成带大小与 SHA-256 的 `manifest.json`，供图床同步使用（过渡期可启用 `.github/workflows/deploy-icons-pages.yml` 部署到 GitHub Pages：在仓库 Settings → Pages 选 GitHub Actions，并按需设置仓库变量 `ENABLE_ICONS_PAGES=true`；将来切换到 R2/COS 时只需替换部署步骤）。完整 URL 和 `pixi/...` 旧路径只存在于 `legacy-icon-allowlist.json` 允许名单中，新增条目不得添加名单项。需要检查外链时单独跑 `pnpm run check:icons`，它是人工抽查，不是合入的必过项。首版 99 条素材的图标路径作为首个发布快照 `releases/v0.3.0/registry.json` 的基线固定下来；从该版本起，已发布图标路径被其他条目复用、已有条目换图后旧路径被移出 `icons`、或换图仍使用未版本化路径，都会被 `pnpm run check:releases` 拦住。图片站点上的旧图标文件也必须保留，不能原地覆盖。
 
 ## 3. 新增或修改一条素材
 
-1. 先按类别、名称或 `gameId` 搜索是否已有记录（`npm run preview:assets` 可以按名称与内容键搜索），再决定新增还是修改；不要凭感觉新造类别或字段。
+1. 先按类别、名称或 `gameId` 搜索是否已有记录（`pnpm run preview:assets` 可以按名称与内容键搜索），再决定新增还是修改；不要凭感觉新造类别或字段。
 2. 新增时在仓库根目录运行：
 
    ```bash
-   npm run assets:new -- --kind=buff --key=215520 --game-id=215520 --name=伤害降低 \
+   pnpm run assets:new -- --kind=buff --key=215520 --game-id=215520 --name=伤害降低 \
      --description=攻击所造成的伤害降低 --source-type=game-data --source-ref=<可复核位置>
    ```
 
    工具会在 `data/game-assets/<kind>/<key>.json` 创建骨架，默认图标为 `<kind>/<key>.webp`。随后按实际资料补全字段；来源来自补丁说明时用 `--source-type=patch-note --patch=<版本>`。
 3. 修改已有条目时只改相关字段，保持 JSON 缩进与字段顺序，不要顺带重排其他文件。
-4. 游戏版本更新导致旧素材被替换、改名、退役或删除时，允许从当前目录删除旧内容键，但所有消失或改名的旧引用必须在当前版本迁移清单 `releases/v<版本>/migration.json` 里有对应条目（见第 7 节）；能自动生成的条目由 `npm run release:prepare` 生成，拆分、退役以及同键名称或 `gameId` 变化需要人工补写说明。历史版本仍可通过 `releases/` 里的旧快照与迁移链回溯。
+4. 游戏版本更新导致旧素材被替换、改名、退役或删除时，允许从当前目录删除旧内容键，但所有消失或改名的旧引用必须在当前版本迁移清单 `releases/v<版本>/migration.json` 里有对应条目（见第 7 节）；能自动生成的条目由 `pnpm run release:prepare` 生成，拆分、退役以及同键名称或 `gameId` 变化需要人工补写说明。历史版本仍可通过 `releases/` 里的旧快照与迁移链回溯。
 5. 内容依据（游戏内截图、补丁页、数据表、社区资料）写进提交请求的「来源与依据」。找不到依据的临时内容先标 `status: retired` 或不要合入，评审人决定。
 6. 一次改动控制在评审人能一次看完的规模；大批量机械改动在描述里给出生成或核对方式。
 
-`npm run assets:check` 会检查结构、键格式与重复、`gameId` 类型、`source`、占位声明、退役说明、图标规范以及本地 `icons/` 文件存在性；`npm run check:schemas` 还会把所有数据文件与 `schemas/` 中的结构定义比对。错误必须清零，提醒需要人工判断。提醒不再作为长期修复入口。测试不写死条数，只断言结构与相对关系；新增行为时补能失败的用例。
+`pnpm run assets:check` 会检查结构、键格式与重复、`gameId` 类型、`source`、占位声明、退役说明、图标规范以及本地 `icons/` 文件存在性；`pnpm run check:schemas` 还会把所有数据文件与 `schemas/` 中的结构定义比对。错误必须清零，提醒需要人工判断。提醒不再作为长期修复入口。测试不写死条数，只断言结构与相对关系；新增行为时补能失败的用例。
 
 ## 4. 百科词条（人工词条）
 
-1. 先跑 `npm run encyclopedia:editor`，在本地编辑器里新增或修改；编辑器会按词条类型写回 `data/encyclopedia/entries/` 或 `data/encyclopedia/overrides/` 下的单个文件。关闭前确认校验提示。每个文件的 `id` 必须与路径一致（例如 `data/encyclopedia/entries/concept/bait.json` 的 `id` 必须是 `concept:bait`），文件名不写冒号。
+1. 先跑 `pnpm run encyclopedia:editor`，在本地编辑器里新增或修改；编辑器会按词条类型写回 `data/encyclopedia/entries/` 或 `data/encyclopedia/overrides/` 下的单个文件。关闭前确认校验提示。每个文件的 `id` 必须与路径一致（例如 `data/encyclopedia/entries/concept/bait.json` 的 `id` 必须是 `concept:bait`），文件名不写冒号。
 2. 自动生成的词条来自 `active` 且名称非空的素材：词条 ID 为 `素材类别:素材内容键`（例如 `job:pld`），不要在人工词条里重复抄一份；人工词条只做补充：别名、正文、词条引用、补充素材关联。
 3. 词条里显式关联素材时，使用 `{ kind, key }`；词条 ID 或素材关联指向的素材必须存在。词条之间用引用建立联系，不要复制大段正文；需要新素材作为依据时，按提交边界先提交素材改动。
 4. 每条新词条或大段改写，在提交请求里说明依据和覆盖范围；不要把未经核实的机制结论写成正文。
@@ -90,13 +90,13 @@
 1. 素材目录或工具准备发布新版本时，先在提交请求里提升 `packages/game-assets/package.json` 的版本号，并在仓库根目录运行：
 
    ```bash
-   npm run release:prepare      # 对比上一版快照，生成 releases/v<版本>/registry.json、migration.json，更新 releases/index.json
-   npm run check:releases       # 校验快照哈希、版本链、迁移条目与图标不可变规则
+   pnpm run release:prepare      # 对比上一版快照，生成 releases/v<版本>/registry.json、migration.json，更新 releases/index.json
+   pnpm run check:releases       # 校验快照哈希、版本链、迁移条目与图标不可变规则
    ```
 
    `release:prepare` 自动生成能从数据判断的迁移条目：同类别同 `gameId` 唯一匹配的改名（`rename`）、`replacedBy` 替换（`replace`）、多个旧引用指向同一新引用的合并（`merge`）。拆分成多个目标（`split`）、退役（`retire`）以及同键名称或 `gameId` 变化（`semantic-change`）不能自动判断，脚本会报错或生成待补条目，需要人工编辑 `releases/manual/v<版本>.json`（结构为 `{"entries":[...]}`，字段与迁移清单条目一致）补好目标与说明后重新运行 `release:prepare`。上一版快照和迁移清单一经发布不再修改；`releases/` 与新版本数据在同一提交请求里评审合入。
-2. 合入 `main` 后，由维护者在通过的提交上打与包版本一致的 `v*` 标签（例如包版本 `0.3.0` 对应 `v0.3.0`）。`release.yml` 会重新跑 `npm run check` 和 `npm run check:releases -- --release --tag "$GITHUB_REF_NAME"`，确认标签与版本一致、当前数据与最新快照一致、已发布版本的文件没有被改动，并用 `npm view` 拒绝覆盖已发布的 npm 版本。
-3. `release.yml` 构建 `packages/game-assets/dist/`、`encyclopedia.json` 与 `release-manifest.json`，执行 `npm publish --workspace packages/game-assets --access public --provenance` 发布 `@mmw-devs/xivstrat-reference`。npm 包默认入口是浏览器安全的 `dist/public.js`（数据与迁移清单在构建期内联，不依赖 Node 内置模块），另导出 `registry.json`、`migrations.json` 与 Node 维护入口 `./source`。
+2. 合入 `main` 后，由维护者在通过的提交上打与包版本一致的 `v*` 标签（例如包版本 `0.3.0` 对应 `v0.3.0`）。`release.yml` 会重新跑 `pnpm run check` 和 `pnpm run check:releases -- --release --tag "$GITHUB_REF_NAME"`，确认标签与版本一致、当前数据与最新快照一致、已发布版本的文件没有被改动，并用 `npm view` 拒绝覆盖已发布的 npm 版本。
+3. `release.yml` 构建 `packages/game-assets/dist/`、`encyclopedia.json` 与 `release-manifest.json`，先用 `pnpm --filter @mmw-devs/xivstrat-reference pack` 打包，再执行 `npm publish /tmp/npm-pack/*.tgz --access public --provenance` 发布 `@mmw-devs/xivstrat-reference`。npm 包默认入口是浏览器安全的 `dist/public.js`（数据与迁移清单在构建期内联，不依赖 Node 内置模块），另导出 `registry.json`、`migrations.json` 与 Node 维护入口 `./source`。
 4. npm 发布需要 npm Trusted Publishing（OIDC）：工作流已配置 `id-token: write`，还需在 npmjs 的 `@mmw-devs/xivstrat-reference` 包设置中配置 GitHub Actions 可信发布者（仓库 `mmw-devs/xivstrat-reference`、工作流 `release.yml`）。不配置长期 `NPM_TOKEN`；未配置可信发布者时发布步骤会失败。npm 版本发布后不可覆盖，修正内容必须提升版本号后重新打标签发布。
 5. 随后创建 GitHub 发布，资产为 `registry.json`（当前版本素材目录快照）、`migration.json`（当前版本迁移清单）、`encyclopedia.json`（百科数据）与 `release-manifest.json`（标签、词条数、素材快照与迁移清单的 SHA-256 及计数）。`release-manifest.json` 同时保留历史字段 `formatVersion`、`entries`、`encyclopedia`，并在 `reference` 下记录素材包版本、快照与迁移清单元数据。
 6. 发布完成且配置了 `SITE_DISPATCH_TOKEN` 时，工作流向攻略站发送 `reference-release` 事件；令牌未配置时会在日志里提醒。`SITE_DISPATCH_TOKEN` 是本仓库的 Actions 密钥，内容是对 `xivstrat-site` 有 `Contents: Read and write` 权限的细粒度 PAT。
@@ -106,17 +106,17 @@
 ## 8. 本地检查清单
 
 ```bash
-npm ci
-npm run check
-npm run check:schemas
-npm run build:reference
-npm run build:encyclopedia
-npm run check:generated
-npm run build:icons
-npm run check:icons-bundle
-npm run check:releases
-npm run preview:assets
-npm run preview:encyclopedia
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm run check:schemas
+pnpm run build:reference
+pnpm run build:encyclopedia
+pnpm run check:generated
+pnpm run build:icons
+pnpm run check:icons-bundle
+pnpm run check:releases
+pnpm run preview:assets
+pnpm run preview:encyclopedia
 ```
 
-在线图标检查（可选）：`npm run check:icons`。单条素材自检：`npm run assets:check`。需要准备新版本发布快照时运行 `npm run release:prepare`，再运行 `npm run check:releases`。
+在线图标检查（可选）：`pnpm run check:icons`。单条素材自检：`pnpm run assets:check`。需要准备新版本发布快照时运行 `pnpm run release:prepare`，再运行 `pnpm run check:releases`。

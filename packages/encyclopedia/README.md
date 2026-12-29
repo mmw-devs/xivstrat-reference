@@ -100,7 +100,7 @@ export const authoredEntries = [
 # 在仓库根目录运行（会绑定 127.0.0.1，仅本机可访问）
 node packages/encyclopedia/editor/server.ts
 # 或在仓库根目录使用 npm 脚本
-npm run encyclopedia:editor
+pnpm run encyclopedia:editor
 # 在 packages/encyclopedia 下也可运行：node editor/server.ts
 ```
 
@@ -189,7 +189,7 @@ const resolved = resolveParagraph(entry.body[0], index)
 
 ```bash
 # 从旧版正文末尾“相关概念：……”段落迁移到结构化 related 字段（可加 --dry-run 预览）
-npm run encyclopedia:migrate-related -- --dry-run
+pnpm run encyclopedia:migrate-related -- --dry-run
 
 # 编译并检查当前词条
 node scripts/check.ts
