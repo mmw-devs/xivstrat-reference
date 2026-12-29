@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { rawRecordsByKind } from './records.ts'
 import { ASSET_KINDS, ASSET_KIND_LABELS, isAssetKind } from './kinds.ts'
@@ -23,6 +24,7 @@ export type IssueCode =
   | 'missing-icons'
   | 'empty-icon'
   | 'nonstandard-icon'
+  | 'missing-icon-file'
   | 'placeholder-icon'
   | 'missing-status'
   | 'invalid-status'
@@ -71,6 +73,28 @@ const ALLOWED_EMPTY_NAMES: Record<AssetKind, ReadonlySet<string>> = {
 }
 
 const ALLOWLIST_FILE = fileURLToPath(new URL('../../../rules/legacy-icon-allowlist.json', import.meta.url))
+const DEFAULT_ICONS_DIR = path.resolve(fileURLToPath(new URL('../../../icons', import.meta.url)))
+
+export interface AuditCatalogOptions {
+  /** 是否检查本地 `icons/` 中对应文件是否存在；默认仅在检查仓库真实记录时开启。 */
+  readonly checkIconFiles?: boolean
+  readonly iconsDir?: string
+}
+
+function isRemoteIconUrl(iconPath: string): boolean {
+  return iconPath.startsWith('http://') || iconPath.startsWith('https://')
+}
+
+function hasLocalIconFile(iconsDir: string, iconPath: string): boolean {
+  const root = path.resolve(iconsDir)
+  const resolved = path.resolve(root, iconPath)
+  if (!resolved.startsWith(`${root}${path.sep}`)) return false
+  try {
+    return fs.statSync(resolved).isFile()
+  } catch {
+    return false
+  }
+}
 
 /** 旧图标路径/完整 URL 的只减不增允许名单；新条目只能使用 `<类别>/<key>.webp`。 */
 export function readLegacyIconAllowlist(): ReadonlySet<string> {
@@ -96,9 +120,12 @@ function splitRef(ref: string): { kind: AssetKind; key: string } | undefined {
  */
 export function auditCatalog(
   recordsByKind: Record<AssetKind, readonly AssetRecord[]> = rawRecordsByKind,
+  options: AuditCatalogOptions = {},
 ): CatalogIssue[] {
   const issues: CatalogIssue[] = []
   const allowlist = readLegacyIconAllowlist()
+  const checkIconFiles = options.checkIconFiles ?? recordsByKind === rawRecordsByKind
+  const iconsDir = path.resolve(options.iconsDir ?? DEFAULT_ICONS_DIR)
   const allRefs = new Set(
     ASSET_KINDS.flatMap((kind) => (recordsByKind[kind] ?? []).map((record) => `${kind}:${record.key}`)),
   )
@@ -173,6 +200,15 @@ export function auditCatalog(
             key,
             code: 'nonstandard-icon',
             message: `图标既不是规范路径 ${canonical} 或版本化路径 ${kind}/${key}@<内容哈希>.webp，也不在只减不增的旧图标允许名单里：${iconPath}`,
+          })
+        }
+        if (checkIconFiles && !isRemoteIconUrl(iconPath) && !hasLocalIconFile(iconsDir, iconPath)) {
+          issues.push({
+            severity: 'error',
+            kind,
+            key,
+            code: 'missing-icon-file',
+            message: `图标文件不存在：icons/${iconPath}`,
           })
         }
       }

@@ -96,7 +96,14 @@ jobs:
         if: steps.meta.outputs.should_release == 'true'
         env:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
-        run: npm run build:reference && npm run build:encyclopedia && npm run check:generated && npm run release:manifest
+        run: npm run build:reference && npm run build:encyclopedia && npm run check:generated && npm run build:icons && npm run check:icons-bundle && npm run release:manifest
+
+      - name: Upload icons bundle artifact
+        if: steps.meta.outputs.should_release == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: icons-bundle
+          path: dist/icons
 
       - name: Publish @mmw-devs/xivstrat-reference to npm
         if: steps.meta.outputs.should_release == 'true'
