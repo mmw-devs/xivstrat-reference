@@ -1,0 +1,14 @@
+{
+  "key": "targeting-blue",
+  "name": "瞄准标记 · 蓝",
+  "icons": [
+    "indicator/targeting-blue.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/132.webp)",
+    "patch": "7.4"
+  }
+}

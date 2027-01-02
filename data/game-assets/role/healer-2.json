@@ -1,0 +1,14 @@
+{
+  "key": "healer-2",
+  "name": "H2",
+  "icons": [
+    "role/healer-2.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/52.webp)",
+    "patch": "7.4"
+  }
+}

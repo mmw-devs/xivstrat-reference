@@ -1,0 +1,14 @@
+{
+  "key": "attack-1",
+  "name": "攻击 1",
+  "icons": [
+    "indicator/attack-1.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/65.webp)",
+    "patch": "7.4"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "key": "marker-triangle",
+  "name": "三角头标",
+  "icons": [
+    "indicator/marker-triangle.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/78.webp)",
+    "patch": "7.4"
+  }
+}

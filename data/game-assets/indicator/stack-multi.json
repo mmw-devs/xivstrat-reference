@@ -1,0 +1,14 @@
+{
+  "key": "stack-multi",
+  "name": "连续分摊伤害",
+  "icons": [
+    "indicator/stack-multi.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/106.webp)",
+    "patch": "7.4"
+  }
+}
