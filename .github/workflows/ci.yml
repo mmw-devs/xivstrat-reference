@@ -64,6 +64,3 @@ jobs:
 
       - name: Build encyclopedia data and verify it is reproducible
         run: pnpm run build:encyclopedia && pnpm run check:generated
-
-      - name: Build icons bundle and verify it is reproducible
-        run: pnpm run build:icons && pnpm run check:icons-bundle

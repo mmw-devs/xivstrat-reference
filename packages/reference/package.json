@@ -1,0 +1,128 @@
+{
+  "name": "@mmw-devs/xivstrat-reference",
+  "version": "0.5.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/public.d.ts",
+      "import": "./dist/public.js",
+      "default": "./dist/public.js"
+    },
+    "./contract": {
+      "types": "./dist/contract.d.ts",
+      "import": "./dist/contract.js",
+      "default": "./dist/contract.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog/index.d.ts",
+      "import": "./dist/catalog/index.js",
+      "default": "./dist/catalog/index.js"
+    },
+    "./catalog/role": {
+      "types": "./dist/catalog/role.d.ts",
+      "import": "./dist/catalog/role.js",
+      "default": "./dist/catalog/role.js"
+    },
+    "./catalog/job": {
+      "types": "./dist/catalog/job.d.ts",
+      "import": "./dist/catalog/job.js",
+      "default": "./dist/catalog/job.js"
+    },
+    "./catalog/buff": {
+      "types": "./dist/catalog/buff.d.ts",
+      "import": "./dist/catalog/buff.js",
+      "default": "./dist/catalog/buff.js"
+    },
+    "./catalog/action": {
+      "types": "./dist/catalog/action.d.ts",
+      "import": "./dist/catalog/action.js",
+      "default": "./dist/catalog/action.js"
+    },
+    "./catalog/entity": {
+      "types": "./dist/catalog/entity.d.ts",
+      "import": "./dist/catalog/entity.js",
+      "default": "./dist/catalog/entity.js"
+    },
+    "./catalog/indicator": {
+      "types": "./dist/catalog/indicator.d.ts",
+      "import": "./dist/catalog/indicator.js",
+      "default": "./dist/catalog/indicator.js"
+    },
+    "./migrations": {
+      "types": "./dist/migrations.d.ts",
+      "import": "./dist/migrations.js",
+      "default": "./dist/migrations.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.js",
+      "default": "./dist/icons/index.js"
+    },
+    "./icons/role": {
+      "types": "./dist/icons/role.d.ts",
+      "import": "./dist/icons/role.js",
+      "default": "./dist/icons/role.js"
+    },
+    "./icons/job": {
+      "types": "./dist/icons/job.d.ts",
+      "import": "./dist/icons/job.js",
+      "default": "./dist/icons/job.js"
+    },
+    "./icons/buff": {
+      "types": "./dist/icons/buff.d.ts",
+      "import": "./dist/icons/buff.js",
+      "default": "./dist/icons/buff.js"
+    },
+    "./icons/action": {
+      "types": "./dist/icons/action.d.ts",
+      "import": "./dist/icons/action.js",
+      "default": "./dist/icons/action.js"
+    },
+    "./icons/entity": {
+      "types": "./dist/icons/entity.d.ts",
+      "import": "./dist/icons/entity.js",
+      "default": "./dist/icons/entity.js"
+    },
+    "./icons/indicator": {
+      "types": "./dist/icons/indicator.d.ts",
+      "import": "./dist/icons/indicator.js",
+      "default": "./dist/icons/indicator.js"
+    },
+    "./icons/node": {
+      "types": "./dist/icons/node.d.ts",
+      "import": "./dist/icons/node.js",
+      "default": "./dist/icons/node.js"
+    },
+    "./icons/manifest.json": "./dist/icons/manifest.json",
+    "./icons/files/*": "./dist/icons/files/*",
+    "./encyclopedia": {
+      "types": "./dist/encyclopedia.d.ts",
+      "import": "./dist/encyclopedia.js",
+      "default": "./dist/encyclopedia.js"
+    },
+    "./encyclopedia.json": "./dist/encyclopedia.json",
+    "./registry.json": "./dist/registry.json",
+    "./migrations.json": "./dist/migrations.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node --import tsx scripts/build-package.ts",
+    "prepack": "pnpm run build",
+    "test": "pnpm run build && node --import tsx --test test/*.test.ts"
+  },
+  "main": "./dist/public.js",
+  "types": "./dist/public.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mmw-devs/xivstrat-reference.git",
+    "directory": "packages/reference"
+  }
+}

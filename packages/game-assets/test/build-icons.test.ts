@@ -12,6 +12,7 @@ test('buildIconsBundle 能生成可复现的图床产物与 manifest，并能检
     assert.equal(buildResult.ok, true)
     assert.ok(buildResult.manifest.fileCount >= 134)
     assert.ok(fs.existsSync(path.join(tmpDir, 'manifest.json')))
+    assert.ok(fs.existsSync(path.join(tmpDir, 'files')))
 
     const checkOk = buildIconsBundle({ outDir: tmpDir, check: true })
     assert.equal(checkOk.ok, true)
@@ -19,7 +20,7 @@ test('buildIconsBundle 能生成可复现的图床产物与 manifest，并能检
 
     const firstFile = buildResult.manifest.files[0]
     assert.ok(firstFile)
-    const targetFile = path.join(tmpDir, firstFile.path)
+    const targetFile = path.join(tmpDir, 'files', firstFile.path)
     const original = fs.readFileSync(targetFile)
 
     fs.writeFileSync(targetFile, Buffer.from('tampered'))
@@ -28,7 +29,7 @@ test('buildIconsBundle 能生成可复现的图床产物与 manifest，并能检
     assert.ok(checkTampered.errors.some((err) => err.includes(firstFile.path)))
 
     fs.writeFileSync(targetFile, original)
-    const extraFile = path.join(tmpDir, 'extra-stale.webp')
+    const extraFile = path.join(tmpDir, 'files', 'extra-stale.webp')
     fs.writeFileSync(extraFile, 'stale')
     const checkExtra = buildIconsBundle({ outDir: tmpDir, check: true })
     assert.equal(checkExtra.ok, false)

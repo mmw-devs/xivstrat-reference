@@ -1,3 +1,5 @@
+> 注意：从 `v0.5.0` 起，本目录是私有内部包 `@mmw-devs/xivstrat-game-assets`，负责素材源数据维护、查询实现、自检与本地预览。对外发布包 `@mmw-devs/xivstrat-reference`（含离线图标与百科模块）已独立到 [`packages/reference/`](../reference/README.md)。
+
 # 游戏素材目录
 
 这个目录回答一个具体问题：**给定一条素材的类别和内容键（`key`），它的图标路径、名称和说明是什么。** 查询函数负责把攻略内容里的规范引用（`kind:key`）或游戏内标识（`gameId`）解析成展示信息。

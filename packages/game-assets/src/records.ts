@@ -5,12 +5,9 @@ import { ASSET_KINDS } from './kinds.ts'
 import type { AssetKind, AssetRecord } from './types.ts'
 
 function findDataRoot(): string {
-  const candidates = ['./data/game-assets/', '../../../data/game-assets/']
-  for (const candidate of candidates) {
-    const dir = fileURLToPath(new URL(candidate, import.meta.url))
-    if (fs.existsSync(dir)) return dir
-  }
-  throw new Error('找不到 data/game-assets 目录；发布包应由构建脚本把数据复制到 dist/data/game-assets/')
+  const dir = fileURLToPath(new URL('../../../data/game-assets/', import.meta.url))
+  if (fs.existsSync(dir)) return dir
+  throw new Error('找不到仓库根目录下的 data/game-assets 目录')
 }
 
 const dataRoot = findDataRoot()

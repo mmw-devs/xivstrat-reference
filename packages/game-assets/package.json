@@ -1,44 +1,39 @@
 {
-  "name": "@mmw-devs/xivstrat-reference",
-  "version": "0.4.5",
+  "name": "@mmw-devs/xivstrat-game-assets",
+  "version": "0.1.0",
+  "private": true,
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/public.d.ts",
-      "import": "./dist/public.js",
-      "default": "./dist/public.js"
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
     },
-    "./registry.json": "./dist/registry.json",
-    "./migrations.json": "./dist/migrations.json",
-    "./source": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
+    "./core": {
+      "types": "./src/core.ts",
+      "default": "./src/core.ts"
     },
-    "./package.json": "./package.json"
+    "./migrate": {
+      "types": "./src/migrate.ts",
+      "default": "./src/migrate.ts"
+    },
+    "./registry": {
+      "types": "./src/registry.ts",
+      "default": "./src/registry.ts"
+    },
+    "./records": {
+      "types": "./src/records.ts",
+      "default": "./src/records.ts"
+    },
+    "./audit": {
+      "types": "./src/audit.ts",
+      "default": "./src/audit.ts"
+    }
   },
   "scripts": {
-    "build": "node --import tsx scripts/build-package.ts",
-    "prepack": "pnpm run build",
     "check": "node --import tsx scripts/check.ts",
     "check:icons": "node --import tsx scripts/check.ts --online",
     "preview": "node --import tsx scripts/build-preview.ts",
     "preview:check": "node --import tsx scripts/build-preview.ts --check",
-    "test": "pnpm run build && node --import tsx scripts/check.ts && node --import tsx --test test/*.test.ts"
-  },
-  "main": "./dist/public.js",
-  "types": "./dist/public.d.ts",
-  "files": [
-    "dist",
-    "README.md"
-  ],
-  "sideEffects": false,
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mmw-devs/xivstrat-reference.git",
-    "directory": "packages/game-assets"
+    "test": "node --import tsx scripts/check.ts && node --import tsx --test test/*.test.ts"
   }
 }

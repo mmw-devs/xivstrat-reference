@@ -6,8 +6,6 @@ import { ASSET_KINDS } from '../packages/game-assets/src/kinds.ts'
 import { rawRecordsByKind } from '../packages/game-assets/src/records.ts'
 import {
   packageVersion,
-  readReleaseIndex,
-  readReleaseRegistry,
   repoRoot,
   serializeJson,
 } from './release-lib.ts'
@@ -73,24 +71,15 @@ function walkFiles(dir: string, baseDir: string = dir): string[] {
 }
 
 /**
- * 收集当前素材目录与所有已发布快照中引用的全部相对图标路径（跳过 http/https 外链）。
+ * 收集当前版本素材目录中引用的全部去重本地相对图标路径（跳过 http/https 外链）。
+ * 物理存储层只包含当前版本实际引用的文件，不再背负历史快照已淘汰的图标。
  */
-export function collectReferencedIconPaths(root: string = repoRoot): string[] {
+export function collectReferencedIconPaths(_root: string = repoRoot): string[] {
   const paths = new Set<string>()
 
   for (const kind of ASSET_KINDS) {
     for (const record of rawRecordsByKind[kind]) {
       for (const icon of record.icons) {
-        if (!isRemoteUrl(icon)) paths.add(icon)
-      }
-    }
-  }
-
-  const index = readReleaseIndex(root)
-  for (const entry of index.versions) {
-    const registry = readReleaseRegistry(root, entry)
-    for (const asset of registry.assets) {
-      for (const icon of asset.icons) {
         if (!isRemoteUrl(icon)) paths.add(icon)
       }
     }
@@ -102,7 +91,8 @@ export function collectReferencedIconPaths(root: string = repoRoot): string[] {
 export function buildIconsBundle(options: BuildIconsBundleOptions = {}): BuildIconsBundleResult {
   const root = path.resolve(options.root ?? repoRoot)
   const iconsDir = path.join(root, 'icons')
-  const outDir = path.resolve(options.outDir ?? path.join(root, 'dist', 'icons'))
+  const outDir = path.resolve(options.outDir ?? path.join(root, 'packages', 'reference', 'dist', 'icons'))
+  const filesDir = path.join(outDir, 'files')
   const check = options.check ?? false
 
   const relPaths = collectReferencedIconPaths(root)
@@ -170,8 +160,12 @@ export function buildIconsBundle(options: BuildIconsBundleOptions = {}): BuildIc
     }
 
     const expectedSet = new Set(files.map((file) => file.path))
+    if (!fs.existsSync(filesDir) || !fs.statSync(filesDir).isDirectory()) {
+      errors.push(`图标文件目录不存在：${filesDir}`)
+      return { outDir, manifest, ok: false, errors }
+    }
     for (const file of files) {
-      const targetPath = resolveInsideDir(outDir, file.path)
+      const targetPath = resolveInsideDir(filesDir, file.path)
       if (!targetPath || !fs.existsSync(targetPath) || !fs.statSync(targetPath).isFile()) {
         errors.push(`产物缺少图标文件：${file.path}`)
         continue
@@ -182,9 +176,8 @@ export function buildIconsBundle(options: BuildIconsBundleOptions = {}): BuildIc
       }
     }
 
-    const actualFiles = walkFiles(outDir)
+    const actualFiles = walkFiles(filesDir)
     for (const actualRel of actualFiles) {
-      if (actualRel === 'manifest.json') continue
       if (!expectedSet.has(actualRel)) {
         errors.push(`产物存在清单外的多余文件：${actualRel}`)
       }
@@ -193,12 +186,14 @@ export function buildIconsBundle(options: BuildIconsBundleOptions = {}): BuildIc
     return { outDir, manifest, ok: errors.length === 0, errors }
   }
 
-  fs.rmSync(outDir, { recursive: true, force: true })
+  // 只重建 files/ 并覆写 manifest.json，保留 outDir 中由 tsc 生成的 *.js / *.d.ts 入口模块。
   fs.mkdirSync(outDir, { recursive: true })
+  fs.rmSync(filesDir, { recursive: true, force: true })
+  fs.mkdirSync(filesDir, { recursive: true })
   for (const file of files) {
     const content = buffers.get(file.path)
     if (!content) continue
-    const targetPath = path.join(outDir, file.path)
+    const targetPath = path.join(filesDir, file.path)
     fs.mkdirSync(path.dirname(targetPath), { recursive: true })
     fs.writeFileSync(targetPath, content)
   }
@@ -211,7 +206,7 @@ function printHelp(): void {
   console.log(`用法：node --import tsx scripts/build-icons.ts [选项]
 
 选项：
-  --out <路径>  指定输出目录（默认 dist/icons）
+  --out <路径>  指定输出目录（默认 packages/reference/dist/icons）
   --check       校验输出目录与清单是否与源数据完全一致
   --help        显示这段说明`)
 }

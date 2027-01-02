@@ -7,7 +7,7 @@
 
 它和游戏素材目录的分工是：
 
-- **游戏素材目录**（`@mmw-devs/xivstrat-reference`）保存游戏对象的事实和图标，保持精简；
+- **游戏素材目录**（内部包 `@mmw-devs/xivstrat-game-assets`，对外由 `@mmw-devs/xivstrat-reference` 发布）保存游戏对象的事实和图标，保持精简；
 - **百科词条**（本包）保存解释性内容。一条词条可以关联目录里的一个素材，也可以是完全独立的概念；
 - **站点提示组件**（`xivstrat-site`）负责把攻略正文里的词条识别并渲染成悬停内容，已实现；本包提供词条数据、编译与校验。
 
@@ -45,7 +45,7 @@ type Paragraph = readonly InlineNode[]
 - 正文取素材的说明文字；
 - 来源标记为 `origin: 'catalog'`。
 
-名称为空或没有说明文字（`description`）的素材不会自动生成词条（包括具体职业 `job`、角色选择器 `role`、战斗实体 `entity`、无说明的技能 `action` 与战斗标记 `indicator` 等），这些纯素材仅保留在 `@mmw-devs/xivstrat-reference` 游戏素材目录中，避免在百科里产生空占位词条或干扰攻略正文匹配。如果以后需要给某个无说明素材补充百科解释，直接在 `data/encyclopedia/overrides/<素材类别>/<内容键>.json` 撰写手工词条即可，仍会自动关联对应素材。
+名称为空或没有说明文字（`description`）的素材不会自动生成词条（包括具体职业 `job`、角色选择器 `role`、战斗实体 `entity`、无说明的技能 `action` 与战斗标记 `indicator` 等），这些纯素材仅保留在 `@mmw-devs/xivstrat-game-assets` 游戏素材目录中，避免在百科里产生空占位词条或干扰攻略正文匹配。如果以后需要给某个无说明素材补充百科解释，直接在 `data/encyclopedia/overrides/<素材类别>/<内容键>.json` 撰写手工词条即可，仍会自动关联对应素材。
 
 ## 手工词条与补充
 
@@ -130,7 +130,7 @@ node packages/encyclopedia/scripts/build-preview.ts   # 可选：生成浏览页
 ## 编译与校验
 
 ```ts
-import { listAllAssets } from '@mmw-devs/xivstrat-reference'
+import { listAllAssets } from '@mmw-devs/xivstrat-game-assets'
 import {
   authoredEntries,
   compileEntries,
