@@ -3,12 +3,13 @@
   "gameId": "SGE",
   "name": "贤者",
   "icons": [
-    "pixi/job/SGE.png"
+    "job/sge@e199e943.webp"
   ],
   "status": "active",
   "iconStatus": "ok",
   "source": {
-    "type": "legacy",
-    "ref": "旧项目 src/components/JobIcon.astro"
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/46.webp)",
+    "patch": "7.4"
   }
 }

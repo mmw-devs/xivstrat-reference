@@ -1,0 +1,14 @@
+{
+  "key": "highlight-circle",
+  "name": "高光圆圈",
+  "icons": [
+    "indicator/highlight-circle.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/135.webp)",
+    "patch": "7.4"
+  }
+}

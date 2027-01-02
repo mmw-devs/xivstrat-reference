@@ -93,3 +93,31 @@ test('外链条目首次迁移至本地允许使用默认路径，已有本地�
   )
   assert.deepEqual(errors, [])
 })
+
+test('同版本内允许多个条目共享本版本新引入的版本化物理图标路径', () => {
+  const errors: string[] = []
+  checkIconImmutability(
+    [
+      {
+        version: '0.4.5',
+        assets: [
+          asset('role', 'tank', ['pixi/role/tank.png']),
+          asset('role', 'healer', ['pixi/role/healer.png']),
+          asset('role', 'tank-healer', ['pixi/role/tank.png', 'pixi/role/healer.png']),
+          asset('job', 'tank', ['pixi/job/TANK.png']),
+        ],
+      },
+      {
+        version: '0.5.0',
+        assets: [
+          asset('role', 'tank', ['role/tank@1111aaaa.webp']),
+          asset('role', 'healer', ['role/healer@2222bbbb.webp']),
+          asset('role', 'tank-healer', ['role/tank@1111aaaa.webp', 'role/healer@2222bbbb.webp']),
+          asset('job', 'tank', ['role/tank@1111aaaa.webp']),
+        ],
+      },
+    ],
+    errors,
+  )
+  assert.deepEqual(errors, [])
+})

@@ -1,0 +1,14 @@
+{
+  "key": "melee-2",
+  "name": "近战 2",
+  "icons": [
+    "role/melee-2.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/55.webp)",
+    "patch": "7.4"
+  }
+}

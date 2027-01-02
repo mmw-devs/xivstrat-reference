@@ -1,0 +1,14 @@
+{
+  "key": "highlight-square",
+  "name": "高光方块",
+  "icons": [
+    "indicator/highlight-square.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/137.webp)",
+    "patch": "7.4"
+  }
+}

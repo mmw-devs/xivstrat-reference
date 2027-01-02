@@ -1,0 +1,14 @@
+{
+  "key": "targeting",
+  "name": "针对目标预兆",
+  "icons": [
+    "indicator/targeting.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/112.webp)",
+    "patch": "7.4"
+  }
+}

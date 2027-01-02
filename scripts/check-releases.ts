@@ -161,6 +161,14 @@ export function checkIconImmutability(
     if (index > 0) {
       const prevRelease = versions[index - 1]
       const prevByRef = new Map(prevRelease?.assets.map((asset) => [formatAssetRef(asset.kind, asset.key), asset]))
+      const releaseOwnedVersionedPaths = new Set<string>()
+      for (const asset of release.assets) {
+        for (const icon of asset.icons) {
+          if (!isRemoteIconUrl(icon) && isVersionedIconPath(asset.kind, asset.key, icon)) {
+            releaseOwnedVersionedPaths.add(icon)
+          }
+        }
+      }
       for (const asset of release.assets) {
         const ref = formatAssetRef(asset.kind, asset.key)
         const prev = prevByRef.get(ref)
@@ -170,8 +178,8 @@ export function checkIconImmutability(
         for (const icon of asset.icons) {
           if (isRemoteIconUrl(icon)) continue
           if (prev.icons.includes(icon)) continue
-          if (publishedLocalPaths.has(icon)) {
-            // 注册表轻量冗余：允许多个描述共享已发布的物理图标文件。
+          if (publishedLocalPaths.has(icon) || releaseOwnedVersionedPaths.has(icon)) {
+            // 注册表轻量冗余：允许多个描述共享已发布或同版本自有的版本化物理图标文件。
             continue
           }
           if (!isVersionedIconPath(asset.kind, asset.key, icon)) {

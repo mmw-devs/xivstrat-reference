@@ -1,0 +1,15 @@
+{
+  "key": "blu",
+  "gameId": "BLU",
+  "name": "青魔",
+  "icons": [
+    "job/blu.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/42.webp)",
+    "patch": "7.4"
+  }
+}

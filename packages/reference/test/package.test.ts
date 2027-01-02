@@ -73,7 +73,8 @@ function sha256(buffer: Buffer): string {
 
 test('根入口与领域子入口导出完整且与当前版本一致', () => {
   assert.equal(currentVersion, pkg.version)
-  assert.equal(allAssets.length, 143)
+  assert.ok(allAssets.length >= 200)
+  assert.equal(allAssets.length, ASSET_KINDS.reduce((sum, kind) => sum + catalog.rawRecordsByKind[kind].length, 0))
   assert.equal(listAllAssets().length, allAssets.filter((asset) => asset.status === 'active').length)
   assert.equal(getAsset('role', 'tank')?.name, 'T')
   assert.equal(getAssetByIdentifier('role:tank')?.key, 'tank')

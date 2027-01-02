@@ -1,0 +1,13 @@
+{
+  "key": "limit-cut-8",
+  "name": "麻将 8",
+  "icons": [
+    "indicator/limit-cut-8.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "manual",
+    "ref": "mogworks/xivplan · public/marker/limit8.png"
+  }
+}

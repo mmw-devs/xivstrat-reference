@@ -63,7 +63,7 @@
       "tag": "v0.5.0",
       "registry": "releases/v0.5.0/registry.json",
       "migration": "releases/v0.5.0/migration.json",
-      "registrySha256": "5867829b7e7ab75b1f4e0c9eaae6f33f1ec4f2a8c39cb688865e5bc9a6561101",
+      "registrySha256": "2ea20cd706d6d9218b7a1f303249a1b6cdffb27bb125abeef0f8949dd94394e6",
       "migrationSha256": "363caa69855de6880b00c3acfde760609c49da6e7f1e450aa1721702a1fe3961"
     }
   ]

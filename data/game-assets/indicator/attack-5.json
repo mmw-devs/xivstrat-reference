@@ -1,0 +1,14 @@
+{
+  "key": "attack-5",
+  "name": "攻击 5",
+  "icons": [
+    "indicator/attack-5.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/69.webp)",
+    "patch": "7.4"
+  }
+}

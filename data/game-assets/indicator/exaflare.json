@@ -1,0 +1,14 @@
+{
+  "key": "exaflare",
+  "name": "移动步进范围",
+  "icons": [
+    "indicator/exaflare.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/126.webp)",
+    "patch": "7.4"
+  }
+}

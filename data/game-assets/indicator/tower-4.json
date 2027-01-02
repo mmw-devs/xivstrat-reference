@@ -1,0 +1,14 @@
+{
+  "key": "tower-4",
+  "name": "4人踩塔",
+  "icons": [
+    "indicator/tower-4.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/130.webp)",
+    "patch": "7.4"
+  }
+}
