@@ -133,5 +133,5 @@ export function currentAssets(): Asset[] {
 }
 
 export function packageVersion(root: string): string {
-  return readJson<{ version: string }>(path.join(root, 'packages', 'game-assets', 'package.json')).version
+  return readJson<{ version: string }>(path.join(root, 'packages', 'reference', 'package.json')).version
 }

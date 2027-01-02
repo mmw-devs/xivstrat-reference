@@ -4,7 +4,7 @@
   "name": "毒属性耐性降低",
   "description": "受到毒属性攻击的伤害增加",
   "icons": [
-    "https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png"
+    "buff/214152.webp"
   ],
   "nameVariant": "yellow",
   "notes": "图标待更新，旧项目此处复制的魔法易伤图标",

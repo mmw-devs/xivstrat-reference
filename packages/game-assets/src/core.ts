@@ -1,4 +1,4 @@
-import { ASSET_KINDS, ASSET_KIND_LABELS, isAssetKind } from './kinds.ts'
+import { ASSET_KINDS, isAssetKind } from './kinds.ts'
 import { ASSET_KEY_PATTERN } from './types.ts'
 import type { Asset, AssetKind, AssetRecord, AssetRef } from './types.ts'
 
@@ -14,8 +14,21 @@ export type {
 } from './types.ts'
 export { ASSET_KEY_PATTERN, ASSET_SOURCE_TYPES, ASSET_STATUSES, ICON_STATUSES } from './types.ts'
 export { ASSET_KINDS, ASSET_KIND_LABELS, isAssetKind } from './kinds.ts'
-export { DEFAULT_ASSET_BASE_URL, resolveAssetUrl } from './url.ts'
+export { resolveAssetIconUrls, resolveAssetUrl, resolveIconUrl } from './url.ts'
+export type { IconUrlMap } from './url.ts'
 export { defaultIconPath, isStandardIconPath, isVersionedIconPath, versionedIconPath } from './icons.ts'
+
+export interface KindCatalog<K extends AssetKind = AssetKind> {
+  readonly kind: K
+  readonly rawRecords: readonly AssetRecord[]
+  /** 该类别下全部素材（含 retired），按输入顺序排列。 */
+  readonly allAssets: readonly Asset[]
+  /** 该类别下 status === 'active' 的素材。 */
+  readonly assets: readonly Asset[]
+  listAssets(): readonly Asset[]
+  getAsset(key: string | number): Asset | undefined
+  getAssetByGameId(gameId: string | number): readonly Asset[]
+}
 
 export interface Catalog {
   readonly rawRecordsByKind: Readonly<Record<AssetKind, readonly AssetRecord[]>>
@@ -29,6 +42,7 @@ export interface Catalog {
   getBuff(key: string | number): Asset | undefined
   getAction(key: string | number): Asset | undefined
   getEntity(key: string | number): Asset | undefined
+  getIndicator(key: string | number): Asset | undefined
   listAssets(kind: AssetKind): readonly Asset[]
   listAllAssets(): readonly Asset[]
 }
@@ -50,6 +64,42 @@ function buildIndex(records: readonly AssetRecord[], kind: AssetKind): ReadonlyM
     )
   }
   return index
+}
+
+/** 为单个类别建立纯内存目录，供全量 Catalog 和按类别子入口共用。 */
+export function createKindCatalog<K extends AssetKind>(
+  kind: K,
+  records: readonly AssetRecord[],
+): KindCatalog<K> {
+  const index = buildIndex(records, kind)
+  const allAssets = Object.freeze(records.map((record) => index.get(record.key) as Asset))
+  const assets = Object.freeze(allAssets.filter((asset) => asset.status === 'active'))
+  const byGameId = new Map<string, Asset[]>()
+  for (const asset of allAssets) {
+    if (asset.gameId === undefined) continue
+    const bucket = byGameId.get(asset.gameId) ?? []
+    bucket.push(asset)
+    byGameId.set(asset.gameId, bucket)
+  }
+  const gameIdIndex = new Map([...byGameId].map(([gameId, list]) => [gameId, Object.freeze(list)]))
+
+  return {
+    kind,
+    rawRecords: records,
+    allAssets,
+    assets,
+    listAssets: () => assets,
+    getAsset: (key) => {
+      const value = String(key)
+      if (value === '') return undefined
+      return index.get(value)
+    },
+    getAssetByGameId: (gameId) => {
+      const value = String(gameId)
+      if (value === '') return []
+      return gameIdIndex.get(value) ?? []
+    },
+  }
 }
 
 /**
@@ -84,44 +134,25 @@ export function getAssetByIdentifierFromCatalog(catalog: Catalog, identifier: st
 
 /** 用一组原始记录建立一个纯内存目录。浏览器入口传入构建期内联的数据，Node 维护工具传入读盘数据。 */
 export function createCatalog(rawRecordsByKind: Readonly<Record<AssetKind, readonly AssetRecord[]>>): Catalog {
-  const indexes = new Map<AssetKind, ReadonlyMap<string, Asset>>()
-  const assetLists = new Map<AssetKind, readonly Asset[]>()
+  const byKind = new Map<AssetKind, KindCatalog>()
   const allList: Asset[] = []
-  const gameIdLists = new Map<AssetKind, ReadonlyMap<string, readonly Asset[]>>()
 
   for (const kind of ASSET_KINDS) {
-    const records = rawRecordsByKind[kind] ?? []
-    const index = buildIndex(records, kind)
-    indexes.set(kind, index)
-    const all = Object.freeze(records.map((record) => index.get(record.key) as Asset))
-    allList.push(...all)
-    assetLists.set(kind, Object.freeze(all.filter((asset) => asset.status === 'active')))
-    const byGameId = new Map<string, Asset[]>()
-    for (const asset of all) {
-      if (asset.gameId === undefined) continue
-      const bucket = byGameId.get(asset.gameId) ?? []
-      bucket.push(asset)
-      byGameId.set(asset.gameId, bucket)
-    }
-    gameIdLists.set(kind, new Map([...byGameId].map(([gameId, assets]) => [gameId, Object.freeze(assets)])))
+    const kindCatalog = createKindCatalog(kind, rawRecordsByKind[kind] ?? [])
+    byKind.set(kind, kindCatalog)
+    allList.push(...kindCatalog.allAssets)
   }
 
-  const getAsset = (kind: AssetKind, key: string | number): Asset | undefined => {
-    const value = String(key)
-    if (value === '') return undefined
-    return indexes.get(kind)?.get(value)
-  }
+  const getAsset = (kind: AssetKind, key: string | number): Asset | undefined =>
+    byKind.get(kind)?.getAsset(key)
 
-  const getAssetByGameId = (kind: AssetKind, gameId: string | number): readonly Asset[] => {
-    const value = String(gameId)
-    if (value === '') return []
-    return gameIdLists.get(kind)?.get(value) ?? []
-  }
+  const getAssetByGameId = (kind: AssetKind, gameId: string | number): readonly Asset[] =>
+    byKind.get(kind)?.getAssetByGameId(gameId) ?? []
 
-  const listAssets = (kind: AssetKind): readonly Asset[] => assetLists.get(kind) ?? []
+  const listAssets = (kind: AssetKind): readonly Asset[] => byKind.get(kind)?.assets ?? []
   const allAssets = Object.freeze(allList)
   const listAllAssets = (): readonly Asset[] =>
-    Object.freeze(ASSET_KINDS.flatMap((kind) => assetLists.get(kind) ?? []))
+    Object.freeze(ASSET_KINDS.flatMap((kind) => byKind.get(kind)?.assets ?? []))
 
   const catalog: Catalog = {
     rawRecordsByKind,
@@ -134,6 +165,7 @@ export function createCatalog(rawRecordsByKind: Readonly<Record<AssetKind, reado
     getBuff: (key) => getAsset('buff', key),
     getAction: (key) => getAsset('action', key),
     getEntity: (key) => getAsset('entity', key),
+    getIndicator: (key) => getAsset('indicator', key),
     listAssets,
     listAllAssets,
   }

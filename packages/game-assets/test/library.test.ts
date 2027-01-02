@@ -9,13 +9,16 @@ import {
   getAssetByIdentifier,
   getBuff,
   getEntity,
+  getIndicator,
   getJob,
   getRole,
   isAssetKind,
   listAllAssets,
   listAssets,
   parseAssetRef,
+  resolveAssetIconUrls,
   resolveAssetUrl,
+  resolveIconUrl,
 } from '../src/index.ts'
 
 test('角色选择器：key 定位，组合键使用连字符', () => {
@@ -79,19 +82,18 @@ test('副本专属状态的名称、说明、配色与显式占位状态', () =>
   const placeholder = getBuff(214152)
   assert.equal(placeholder?.iconStatus, 'placeholder')
   assert.equal(placeholder?.status, 'active')
-  assert.equal(
-    placeholder?.icon,
-    'https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png',
-  )
+  assert.equal(placeholder?.icon, 'buff/214152.webp')
 })
 
-test('技能与敌人', () => {
+test('技能、敌人与战斗标记', () => {
   assert.equal(getAction(31399)?.name, '极限技')
   assert.equal(getAction(31399)?.icon, 'action/31399.webp')
   assert.equal(getAction(31399)?.gameId, '31399')
   assert.equal(getEntity('061712')?.icon, 'pixi/enemy/061712.png')
   assert.equal(getEntity('061712')?.gameId, '061712')
   assert.equal(getEntity('061707')?.icon, 'pixi/enemy/061707.png')
+  assert.equal(getIndicator('waymark-1')?.name, '场地标点 1')
+  assert.deepEqual(getIndicator('waymark-1')?.icons, ['indicator/waymark-1.webp'])
 })
 
 test('按内容键查询、缺失项与列表口径', () => {
@@ -116,13 +118,32 @@ test('按 gameId 反查返回列表，不假定唯一；前导零保持字符串
   assert.deepEqual(getAssetByGameId('buff', ''), [])
 })
 
-test('图片地址解析', () => {
+test('图片地址解析与静态图标映射解析', () => {
   assert.equal(resolveAssetUrl('buff/215520.webp', 'https://cos.xivstrat.cn'), 'https://cos.xivstrat.cn/buff/215520.webp')
   assert.equal(resolveAssetUrl('pixi/job/PLD.png', 'https://cos.xivstrat.cn/'), 'https://cos.xivstrat.cn/pixi/job/PLD.png')
+  assert.equal(resolveAssetUrl('buff/215520.webp', '/icons'), '/icons/buff/215520.webp')
+  assert.equal(resolveAssetUrl('/buff/215520.webp', '../../icons/'), '../../icons/buff/215520.webp')
   assert.equal(
-    resolveAssetUrl('https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png', 'https://cos.xivstrat.cn'),
+    resolveAssetUrl('https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png', '/icons'),
     'https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png',
   )
+
+  const iconMap = {
+    'pixi/role/tank.png': 'file:///icons/pixi/role/tank.png',
+    'pixi/role/healer.png': 'file:///icons/pixi/role/healer.png',
+  }
+  assert.equal(resolveIconUrl('pixi/role/tank.png', iconMap), 'file:///icons/pixi/role/tank.png')
+  assert.equal(resolveIconUrl('missing.webp', iconMap), undefined)
+  assert.equal(resolveIconUrl('', iconMap), undefined)
+  assert.equal(resolveIconUrl('toString', iconMap), undefined)
+
+  const tankHealer = getRole('tank-healer')
+  assert.ok(tankHealer)
+  assert.deepEqual(resolveAssetIconUrls(tankHealer, iconMap), [
+    'file:///icons/pixi/role/tank.png',
+    'file:///icons/pixi/role/healer.png',
+  ])
+  assert.equal(resolveAssetIconUrls({ icons: ['pixi/role/tank.png', 'missing.webp'] }, iconMap), undefined)
 })
 
 test('规范引用：kind:key 的生成与解析', () => {

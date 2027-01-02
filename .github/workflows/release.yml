@@ -42,7 +42,7 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
-          VERSION=$(node -p "require('./packages/game-assets/package.json').version")
+          VERSION=$(node -p "require('./packages/reference/package.json').version")
           if [ "$REF_TYPE" = "tag" ]; then
             TAG="$REF_NAME"
             IS_TAG_PUSH="true"
@@ -69,7 +69,7 @@ jobs:
             fi
           else
             if [ "$TAG_EXISTS" = "true" ] || [ "$NPM_PUBLISHED" = "true" ]; then
-              echo "跳过自动发布：${TAG} 已存在（tag=${TAG_EXISTS}，npm=${NPM_PUBLISHED}）。如需发新版本，请提升 packages/game-assets/package.json 的 version 并准备 releases/ 快照。"
+              echo "跳过自动发布：${TAG} 已存在（tag=${TAG_EXISTS}，npm=${NPM_PUBLISHED}）。如需发新版本，请提升 packages/reference/package.json 的 version 并准备 releases/ 快照。"
               SHOULD_RELEASE="false"
             fi
           fi
@@ -95,19 +95,6 @@ jobs:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: pnpm run check:releases -- --release --tag "$RELEASE_TAG"
 
-      - name: Build release artifacts
-        if: steps.meta.outputs.should_release == 'true'
-        env:
-          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
-        run: pnpm run build:reference && pnpm run build:encyclopedia && pnpm run check:generated && pnpm run build:icons && pnpm run check:icons-bundle && pnpm run release:manifest
-
-      - name: Upload icons bundle artifact
-        if: steps.meta.outputs.should_release == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: icons-bundle
-          path: dist/icons
-
       - name: Publish @mmw-devs/xivstrat-reference to npm
         if: steps.meta.outputs.should_release == 'true'
         run: |
@@ -115,7 +102,7 @@ jobs:
           pnpm --filter @mmw-devs/xivstrat-reference pack --pack-destination /tmp/npm-pack
           npm publish /tmp/npm-pack/*.tgz --access public --provenance
 
-      - name: Create GitHub release
+      - name: Create GitHub release record
         if: steps.meta.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -125,12 +112,8 @@ jobs:
         run: |
           gh release create "$RELEASE_TAG" \
             --target "$TARGET_SHA" \
-            packages/game-assets/dist/registry.json \
-            "releases/v${RELEASE_VERSION}/migration.json" \
-            packages/encyclopedia/dist/encyclopedia.json \
-            release-manifest.json \
             --title "$RELEASE_TAG" \
-            --notes "发布产物：素材目录快照 registry.json、当前版本迁移清单 migration.json、百科数据 encyclopedia.json（校验与版本清单见 release-manifest.json）。"
+            --notes "已发布统一离线参考数据包 \`@mmw-devs/xivstrat-reference@${RELEASE_VERSION}\`：https://www.npmjs.com/package/@mmw-devs/xivstrat-reference/v/${RELEASE_VERSION}。素材目录、图标、百科数据与迁移清单均随 npm 包交付，GitHub Release 仅作发版记录。"
 
       - name: Notify site repository
         if: steps.meta.outputs.should_release == 'true'
