@@ -9,7 +9,7 @@ import {
   type CatalogIssue,
 } from '../src/audit.ts'
 import type { AssetKind, AssetRecord } from '../src/types.ts'
-import { DEFAULT_ASSET_BASE_URL, resolveAssetUrl } from '../src/url.ts'
+import { resolveAssetUrl } from '../src/url.ts'
 import { compareCoverage, defaultLegacyRoot, scanLegacy, type LegacyExpected } from './legacy.ts'
 
 const CATEGORY_DESCRIPTIONS: Record<AssetKind, string> = {
@@ -158,7 +158,7 @@ function renderCategory(kind: AssetKind, baseUrl: string): string {
 }
 
 export function renderCatalogPage(): string {
-  const baseUrl = process.env.GAME_ASSETS_BASE_URL ?? DEFAULT_ASSET_BASE_URL
+  const baseUrl = process.env.GAME_ASSETS_BASE_URL ?? '../../icons'
   const issues = auditCatalog()
   const errors = issues.filter((issue) => issue.severity === 'error').length
   const warnings = issues.filter((issue) => issue.severity === 'warning').length

@@ -1,4 +1,4 @@
-import type { Asset, AssetKind } from '@mmw-devs/xivstrat-reference'
+import type { Asset, AssetKind } from '@mmw-devs/xivstrat-game-assets'
 
 /** 词条关联到游戏素材目录中的哪一条素材。 */
 export interface AssetRef {

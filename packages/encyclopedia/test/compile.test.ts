@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { Asset } from '@mmw-devs/xivstrat-reference'
+import type { Asset } from '@mmw-devs/xivstrat-game-assets'
 import type { EntryDraft } from '../src/index.ts'
 import {
   compileEntries,
@@ -44,10 +44,10 @@ const assets: Asset[] = [
   makeAsset({ kind: 'entity', key: '061712', gameId: '061712', name: '' }),
 ]
 
-test('素材目录自动生成基础词条，跳过名称为空的素材', () => {
+test('素材目录自动生成基础词条，跳过名称或说明为空的素材', () => {
   const { entries, issues } = compileEntries({ assets })
   assert.deepEqual(issues, [])
-  assert.equal(entries.length, 2)
+  assert.equal(entries.length, 1)
 
   const buff = entries.find((entry) => entry.id === 'buff:215520')
   assert.deepEqual(buff, {
@@ -59,9 +59,7 @@ test('素材目录自动生成基础词条，跳过名称为空的素材', () =>
     origin: 'catalog',
   })
 
-  const job = entries.find((entry) => entry.id === 'job:pld')
-  assert.equal(job?.title, '骑士')
-  assert.deepEqual(job?.body, [])
+  assert.equal(entries.some((entry) => entry.id === 'job:pld'), false)
   assert.equal(entries.some((entry) => entry.id === 'role:boss'), false)
   assert.equal(entries.some((entry) => entry.id === 'entity:061712'), false)
 })
@@ -89,7 +87,7 @@ test('手工词条可以补充已有词条、关联素材并引用其他词条',
 
   const { entries, issues } = compileEntries({ assets, drafts })
   assert.deepEqual(issues, [])
-  assert.equal(entries.length, 4)
+  assert.equal(entries.length, 3)
 
   const buff = entries.find((entry) => entry.id === 'buff:215520')
   assert.equal(buff?.title, '伤害降低')
@@ -229,34 +227,48 @@ test('引用不存在的词条会报告未解析引用，但词条本体仍保�
   )
 })
 
-test('没有说明的 indicator 素材不自动生成空占位词条，但有说明或手工补充时仍可正常生成并关联素材', () => {
-  const indicatorAssets: Asset[] = [
+test('没有说明的各类素材都不自动生成空占位词条，但有说明或手工补充时仍可正常生成并关联素材', () => {
+  const mixedAssets: Asset[] = [
+    makeAsset({ kind: 'job', key: 'dnc', gameId: 'DNC', name: '舞者' }),
+    makeAsset({ kind: 'role', key: 'all', name: '全员' }),
+    makeAsset({ kind: 'entity', key: 'm6s-boss', name: 'M6S首领' }),
+    makeAsset({ kind: 'action', key: '31399', gameId: '31399', name: '极限技' }),
     makeAsset({ kind: 'indicator', key: 'empty-mark', name: '分摊' }),
     makeAsset({ kind: 'indicator', key: 'described-mark', name: '特殊标记', description: '带说明的标记' }),
     makeAsset({ kind: 'indicator', key: 'overridden-mark', name: '可覆盖标记' }),
+    makeAsset({ kind: 'job', key: 'tank', name: 'T' }),
   ]
 
   const { entries, issues } = compileEntries({
-    assets: indicatorAssets,
+    assets: mixedAssets,
     drafts: [
       { id: 'concept:shared-damage', title: '分摊', body: [paragraph(text('多人集合分摊。'))] },
       { id: 'indicator:overridden-mark', body: [paragraph(text('手工补充说明。'))] },
+      { id: 'job:tank', aliases: ['防护职能'] },
     ],
   })
 
   assert.deepEqual(issues, [])
+  assert.equal(entries.some((entry) => entry.id === 'job:dnc'), false)
+  assert.equal(entries.some((entry) => entry.id === 'role:all'), false)
+  assert.equal(entries.some((entry) => entry.id === 'entity:m6s-boss'), false)
+  assert.equal(entries.some((entry) => entry.id === 'action:31399'), false)
   assert.equal(entries.some((entry) => entry.id === 'indicator:empty-mark'), false)
   assert.equal(entries.find((entry) => entry.id === 'indicator:described-mark')?.origin, 'catalog')
   const overridden = entries.find((entry) => entry.id === 'indicator:overridden-mark')
   assert.equal(overridden?.origin, 'authored')
   assert.equal(overridden?.title, '可覆盖标记')
   assert.deepEqual(overridden?.assets, [{ kind: 'indicator', key: 'overridden-mark' }])
+  const tank = entries.find((entry) => entry.id === 'job:tank')
+  assert.equal(tank?.origin, 'authored')
+  assert.equal(tank?.title, 'T')
+  assert.deepEqual(tank?.assets, [{ kind: 'job', key: 'tank' }])
 })
 
 test('多对一 assets 绑定自动抑制被覆盖素材的 catalog 占位词条，并由 createEntryIndex 统一映射', () => {
   const pairAssets: Asset[] = [
     makeAsset({ kind: 'job', key: 'dps', name: 'D' }),
-    makeAsset({ kind: 'role', key: 'dps', name: 'D' }),
+    makeAsset({ kind: 'role', key: 'dps', name: 'D', description: '输出职能' }),
     makeAsset({ kind: 'indicator', key: 'stack', name: '分摊' }),
   ]
 

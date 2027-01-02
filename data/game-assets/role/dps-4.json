@@ -1,0 +1,14 @@
+{
+  "key": "dps-4",
+  "name": "D4",
+  "icons": [
+    "role/dps-4.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/57.webp)",
+    "patch": "7.4"
+  }
+}

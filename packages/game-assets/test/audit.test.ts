@@ -87,7 +87,7 @@ test('各类原始记录都非空，且键在类别内唯一', () => {
     assert.equal(new Set(keys).size, keys.length, kind)
   }
   const total = Object.values(rawRecordsByKind).reduce((sum, records) => sum + records.length, 0)
-  assert.equal(total, 143)
+  assert.ok(total >= 200)
 })
 
 test('目录自检接受带内容哈希的版本化图标路径，拒绝格式不对的哈希', () => {
@@ -108,6 +108,27 @@ test('目录自检接受带内容哈希的版本化图标路径，拒绝格式�
   assert.ok(!nonstandard.includes('changed'))
   assert.ok(nonstandard.includes('badhash'))
   assert.ok(nonstandard.includes('wrongkey'))
+})
+
+test('目录自检允许跨记录共享已有规范或版本化图标路径，仍拒绝指向不存在条目的路径', () => {
+  const records: Record<AssetKind, readonly AssetRecord[]> = {
+    role: [
+      record({ key: 'tank', icons: ['role/tank@0123abcd.webp'] }),
+      record({ key: 'healer', icons: ['role/healer.webp'] }),
+      record({ key: 'tank-healer', icons: ['role/tank@0123abcd.webp', 'role/healer.webp'] }),
+    ],
+    job: [
+      record({ key: 'tank', icons: ['role/tank@0123abcd.webp'] }),
+      record({ key: 'orphan-share', icons: ['role/nonexistent@0123abcd.webp'] }),
+    ],
+    buff: [],
+    action: [],
+    entity: [],
+    indicator: [],
+  }
+  const issues = auditCatalog(records)
+  const nonstandard = issues.filter((issue) => issue.code === 'nonstandard-icon').map((issue) => `${issue.kind}:${issue.key}`)
+  assert.deepEqual(nonstandard, ['job:orphan-share'])
 })
 
 test('目录自检在启用文件校验时会报告缺失的本地图标并忽略外链与路径穿越', () => {

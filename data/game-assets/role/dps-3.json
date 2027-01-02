@@ -1,0 +1,14 @@
+{
+  "key": "dps-3",
+  "name": "D3",
+  "icons": [
+    "role/dps-3.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/56.webp)",
+    "patch": "7.4"
+  }
+}

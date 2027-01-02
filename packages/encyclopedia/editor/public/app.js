@@ -124,6 +124,11 @@ function currentBaseEntry() {
   return state.catalogById.get(state.working.id) ?? null
 }
 
+function currentMatchedAsset() {
+  if (!state.working?.id) return null
+  return state.assets.find((asset) => `${asset.kind}:${asset.key}` === state.working.id) ?? null
+}
+
 function currentSavedDraft() {
   return state.selectedId ? state.draftById.get(state.selectedId) ?? null : null
 }
@@ -664,6 +669,7 @@ function renderEditor() {
   }
 
   const base = currentBaseEntry()
+  const matchedAsset = currentMatchedAsset()
   const saved = state.draftById.get(state.working.id)
   const isSupplement = Boolean(base && !saved && !state.isNew)
   const heading = state.isNew ? '新建词条' : isSupplement ? '补充素材词条' : '编辑词条'
@@ -692,24 +698,25 @@ function renderEditor() {
     : `<div class="field">
         <label for="field-id">词条 ID</label>
         <input id="field-id" type="text" value="${escapeHtml(state.working.id ?? '')}" disabled />
-        <div class="field-hint">${base ? '素材目录基础词条；填写以下内容会作为手工覆盖保存。' : '独立手工词条。'}</div>
+        <div class="field-hint">${base ? '素材目录基础词条；填写以下内容会作为手工覆盖保存。' : matchedAsset ? '素材补充词条（该素材无说明文字，不会自动生成基础词条；保存后位于 overrides/ 目录）。' : '独立手工词条。'}</div>
       </div>`
 
-  const titlePlaceholder = base ? base.title : '请输入词条标题'
+  const inheritedTitle = base?.title ?? (matchedAsset?.name || '')
+  const titlePlaceholder = inheritedTitle || '请输入词条标题'
   const titleField = `<div class="field">
       <label for="field-title">标题</label>
       <div class="inline-row">
         <input id="field-title" type="text" value="${escapeHtml(state.working.title ?? '')}" placeholder="${escapeHtml(titlePlaceholder)}" />
-        ${base ? `<button id="reset-title-btn" class="btn small ghost" type="button" ${state.working.title === undefined ? 'hidden' : ''}>恢复继承</button>` : ''}
+        ${inheritedTitle !== '' ? `<button id="reset-title-btn" class="btn small ghost" type="button" ${state.working.title === undefined ? 'hidden' : ''}>恢复继承</button>` : ''}
       </div>
-      <div class="field-hint">${base ? '留空或点击“恢复继承”时沿用素材目录标题；填写后只覆盖本词条标题。' : '独立词条必须填写标题。'}</div>
+      <div class="field-hint">${inheritedTitle !== '' ? '留空或点击“恢复继承”时沿用素材目录标题；填写后只覆盖本词条标题。' : '独立词条必须填写标题。'}</div>
     </div>`
 
   const currentAssets =
     state.working.assets !== undefined
       ? state.working.assets
-      : base?.assets ?? []
-  const selfAssetKey = base ? base.id : null
+      : base?.assets ?? (matchedAsset ? [{ kind: matchedAsset.kind, key: matchedAsset.key }] : [])
+  const selfAssetKey = matchedAsset ? `${matchedAsset.kind}:${matchedAsset.key}` : null
   const assetChips =
     currentAssets.length > 0
       ? currentAssets
@@ -1255,9 +1262,12 @@ function renderAssetTargets(query) {
   if (!list) return
   const normalized = query.trim().toLowerCase()
   const base = currentBaseEntry()
-  const current = state.working?.assets !== undefined ? state.working.assets : base?.assets ?? []
+  const matchedAsset = currentMatchedAsset()
+  const defaultAssets =
+    base?.assets ?? (matchedAsset ? [{ kind: matchedAsset.kind, key: matchedAsset.key }] : [])
+  const current = state.working?.assets !== undefined ? state.working.assets : defaultAssets
   const selected = new Set(current.map((item) => `${item.kind}:${item.key}`))
-  const selfAssetKey = base ? base.id : null
+  const selfAssetKey = matchedAsset ? `${matchedAsset.kind}:${matchedAsset.key}` : null
 
   const filtered = state.assets.filter((asset) => {
     const id = `${asset.kind}:${asset.key}`
@@ -1305,8 +1315,12 @@ function openAssetModal() {
 function toggleAssetTarget(assetId) {
   if (!state.working) return
   const base = currentBaseEntry()
-  if (base && assetId === base.id) return
-  const current = state.working.assets !== undefined ? [...state.working.assets] : [...(base?.assets ?? [])]
+  const matchedAsset = currentMatchedAsset()
+  const selfAssetKey = matchedAsset ? `${matchedAsset.kind}:${matchedAsset.key}` : null
+  if (selfAssetKey && assetId === selfAssetKey) return
+  const defaultAssets =
+    base?.assets ?? (matchedAsset ? [{ kind: matchedAsset.kind, key: matchedAsset.key }] : [])
+  const current = state.working.assets !== undefined ? [...state.working.assets] : [...defaultAssets]
   const index = current.findIndex((item) => `${item.kind}:${item.key}` === assetId)
   if (index === -1) {
     const colon = assetId.indexOf(':')

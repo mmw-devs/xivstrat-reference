@@ -1,0 +1,14 @@
+{
+  "key": "pure-healer",
+  "name": "纯奶",
+  "icons": [
+    "role/pure-healer.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/122.webp)",
+    "patch": "7.4"
+  }
+}

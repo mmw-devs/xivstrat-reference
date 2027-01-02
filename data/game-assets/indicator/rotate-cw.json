@@ -1,0 +1,14 @@
+{
+  "key": "rotate-cw",
+  "name": "顺时针旋转",
+  "icons": [
+    "indicator/rotate-cw.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/139.webp)",
+    "patch": "7.4"
+  }
+}

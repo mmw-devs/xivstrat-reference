@@ -3,12 +3,13 @@
   "gameId": "SAM",
   "name": "武士",
   "icons": [
-    "pixi/job/SAM.png"
+    "job/sam@c4e56ab9.webp"
   ],
   "status": "active",
   "iconStatus": "ok",
   "source": {
-    "type": "legacy",
-    "ref": "旧项目 src/components/JobIcon.astro"
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/40.webp)",
+    "patch": "7.4"
   }
 }

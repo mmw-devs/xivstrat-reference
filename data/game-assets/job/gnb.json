@@ -3,12 +3,13 @@
   "gameId": "GNB",
   "name": "绝枪",
   "icons": [
-    "pixi/job/GNB.png"
+    "job/gnb@b7b1088d.webp"
   ],
   "status": "active",
   "iconStatus": "ok",
   "source": {
-    "type": "legacy",
-    "ref": "旧项目 src/components/JobIcon.astro"
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/43.webp)",
+    "patch": "7.4"
   }
 }

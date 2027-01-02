@@ -8,7 +8,7 @@ import {
   type CatalogIssue,
 } from '../src/audit.ts'
 import type { AssetKind } from '../src/types.ts'
-import { DEFAULT_ASSET_BASE_URL, resolveAssetUrl } from '../src/url.ts'
+import { resolveAssetUrl } from '../src/url.ts'
 import { compareCoverage, defaultLegacyRoot, scanLegacy } from './legacy.ts'
 
 function issueTarget(issue: CatalogIssue): string {
@@ -163,7 +163,8 @@ function printHelp(): void {
   console.log(`用法：node scripts/check.ts [选项]
 
 选项：
-  --online             同时请求每个图标地址，报告不可访问的地址（需要联网）
+  --online             同时请求每个图标地址，报告不可访问的地址（需要联网，配合 --base-url 或 GAME_ASSETS_BASE_URL）
+  --base-url <地址>    在线检查时用于拼接相对路径的基础 URL
   --legacy-root <路径> 指定旧项目根目录（默认自动定位到当前仓库根目录）
   --help               显示这段说明`)
 }
@@ -176,6 +177,17 @@ async function main(): Promise<void> {
   }
 
   const online = args.includes('--online')
+  let baseUrl = process.env.GAME_ASSETS_BASE_URL
+  const baseUrlFlagIndex = args.indexOf('--base-url')
+  if (baseUrlFlagIndex !== -1) {
+    const value = args[baseUrlFlagIndex + 1]
+    if (!value) {
+      console.error('--base-url 需要一个地址')
+      process.exitCode = 2
+      return
+    }
+    baseUrl = value
+  }
   let legacyRoot = defaultLegacyRoot()
   const rootFlagIndex = args.indexOf('--legacy-root')
   if (rootFlagIndex !== -1) {
@@ -200,7 +212,11 @@ async function main(): Promise<void> {
   }
 
   if (online) {
-    const baseUrl = process.env.GAME_ASSETS_BASE_URL ?? DEFAULT_ASSET_BASE_URL
+    if (!baseUrl) {
+      console.error('\n在线图标检查失败：已移除默认线上图床地址，请显式传入 --base-url <URL> 或设置 GAME_ASSETS_BASE_URL。')
+      process.exitCode = 2
+      return
+    }
     if (!(await reportOnlineIcons(baseUrl))) hasErrors = true
   }
 

@@ -7,7 +7,7 @@
 
 它和游戏素材目录的分工是：
 
-- **游戏素材目录**（`@mmw-devs/xivstrat-reference`）保存游戏对象的事实和图标，保持精简；
+- **游戏素材目录**（内部包 `@mmw-devs/xivstrat-game-assets`，对外由 `@mmw-devs/xivstrat-reference` 发布）保存游戏对象的事实和图标，保持精简；
 - **百科词条**（本包）保存解释性内容。一条词条可以关联目录里的一个素材，也可以是完全独立的概念；
 - **站点提示组件**（`xivstrat-site`）负责把攻略正文里的词条识别并渲染成悬停内容，已实现；本包提供词条数据、编译与校验。
 
@@ -38,14 +38,14 @@ type Paragraph = readonly InlineNode[]
 
 ## 自动生成基础词条
 
-调用 `compileEntries` 时传入素材目录的全部素材（`listAllAssets()`），会为每条**名称非空**的素材生成一条基础词条：
+调用 `compileEntries` 时传入素材目录的全部素材（`listAllAssets()`），会为每条**名称与说明文字（`description`）均非空**的素材生成一条基础词条：
 
 - 词条标识为 `素材类别:素材内容键`（由 `assetEntryId` 生成）；
 - 标题取素材名称；
-- 正文取素材的说明文字；没有说明时正文为空；
+- 正文取素材的说明文字；
 - 来源标记为 `origin: 'catalog'`。
 
-名称为空的素材不会自动生成词条。没有说明文字的战斗标记（`indicator`）也不会自动生成空占位词条，避免与手工 `concept:*` 词条重名冲突；行内素材标记 `indicator:<key>` 仍直接解析自 `@mmw-devs/xivstrat-reference` 素材目录。如果以后需要给某个战斗标记补充百科说明，直接在 `data/encyclopedia/overrides/indicator/<key>.json` 撰写手工词条即可，仍会自动关联对应素材。
+名称为空或没有说明文字（`description`）的素材不会自动生成词条（包括具体职业 `job`、角色选择器 `role`、战斗实体 `entity`、无说明的技能 `action` 与战斗标记 `indicator` 等），这些纯素材仅保留在 `@mmw-devs/xivstrat-game-assets` 游戏素材目录中，避免在百科里产生空占位词条或干扰攻略正文匹配。如果以后需要给某个无说明素材补充百科解释，直接在 `data/encyclopedia/overrides/<素材类别>/<内容键>.json` 撰写手工词条即可，仍会自动关联对应素材。
 
 ## 手工词条与补充
 
@@ -85,12 +85,13 @@ export const authoredEntries = [
 
 ### 当前收录的真实词条
 
-`data/encyclopedia/` 目前有 22 个手工词条文件：`entries/concept/` 下 19 个独立概念词条，`overrides/buff/` 下 3 个素材补充：
+`data/encyclopedia/` 目前有 28 个手工词条文件：`entries/concept/` 下 19 个独立概念词条，`overrides/buff/` 下 3 个状态补充，`overrides/job/` 下 6 个职能补充：
 
 - 3 条状态补充说明：`buff:215020`（受伤加重）、`buff:215053`（物理受伤加重）、`buff:215057`（魔法受伤加重）；
+- 6 条职能补充词条：`job:tank`（T）、`job:healer`（H）、`job:dps`（D）、`job:melee`（近战）、`job:ranged`（远敏）、`job:magic`（法系），并同时关联对应的 `role:*` 素材；
 - 19 条通用概念：受到的伤害、物理伤害、魔法伤害、减伤、无敌、一仇、死刑、点名、引导、分摊、踩塔（别名“塔”）、读条、狂暴、直线范围攻击、环形范围攻击（别名“月环”）、圆形范围攻击（别名“钢铁”）、分散、连线（别名“拉线”）、击飞（别名“击退”）。
 
-素材目录可生成 95 条基础词条，其中 3 条被手工补充覆盖；最终共 114 条词条（92 条素材来源 + 22 条人工来源）。当前素材目录中 4 条空名称素材没有词条（`role:boss`、`role:enemy-level1`、`entity:061712`、`entity:061707`）。素材目录的说明是事实唯一来源，自动词条的正文是从目录说明编译出的快照；手工词条只补充解释和关联，不另写一份素材事实。`docs/data-gaps-report.md` 记录缺口和降级/阻断规则。
+素材目录目前共可自动生成 52 条有说明文字的状态词条，其中 3 条被手工补充覆盖；其余无名称或无说明文字的纯素材（具体职业、角色选择器、战斗实体、无说明技能与战斗标记）不自动生成百科词条。最终共 77 条词条（49 条素材来源 + 28 条人工来源）。素材目录的说明是事实唯一来源，自动词条的正文是从目录说明编译出的快照；手工词条只补充解释和关联，不另写一份素材事实。`docs/data-gaps-report.md` 记录缺口和降级/阻断规则。
 
 ## 图形化编辑器
 
@@ -129,7 +130,7 @@ node packages/encyclopedia/scripts/build-preview.ts   # 可选：生成浏览页
 ## 编译与校验
 
 ```ts
-import { listAllAssets } from '@mmw-devs/xivstrat-reference'
+import { listAllAssets } from '@mmw-devs/xivstrat-game-assets'
 import {
   authoredEntries,
   compileEntries,

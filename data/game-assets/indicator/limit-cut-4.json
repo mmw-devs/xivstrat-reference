@@ -1,0 +1,13 @@
+{
+  "key": "limit-cut-4",
+  "name": "麻将 4",
+  "icons": [
+    "indicator/limit-cut-4.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "manual",
+    "ref": "mogworks/xivplan · public/marker/limit4.png"
+  }
+}

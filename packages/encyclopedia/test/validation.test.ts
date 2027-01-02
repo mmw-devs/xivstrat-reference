@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { Asset } from '@mmw-devs/xivstrat-reference'
+import type { Asset } from '@mmw-devs/xivstrat-game-assets'
 import type { Entry, Paragraph } from '../src/index.ts'
 import {
   compileEntries,
@@ -202,6 +202,7 @@ test('手工词条的标题或别名与其他词条重名时给出 duplicate-ter
       kind: 'role',
       key: 'tank',
       name: 'T',
+      description: '防护职能',
       icons: ['tank.png'],
       icon: 'tank.png',
       status: 'active',
@@ -212,6 +213,7 @@ test('手工词条的标题或别名与其他词条重名时给出 duplicate-ter
       kind: 'job',
       key: 'tank',
       name: 'T',
+      description: '防护职能',
       icons: ['tank.png'],
       icon: 'tank.png',
       status: 'active',

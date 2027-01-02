@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { listAllAssets } from '@mmw-devs/xivstrat-reference'
+import { listAllAssets } from '@mmw-devs/xivstrat-game-assets'
 import { authoredEntries, compileEntries } from '../src/index.ts'
 import { assetEntryId } from '../src/helpers.ts'
 
-test('素材目录只为有名称且非空战斗标记的素材生成词条，无名素材与无说明的 indicator 不自动生成', () => {
+test('素材目录只为名称和说明文字均非空的素材生成词条，其余纯素材不自动生成', () => {
   const assets = listAllAssets()
   assert.ok(assets.length > 0)
 
@@ -12,23 +12,20 @@ test('素材目录只为有名称且非空战斗标记的素材生成词条，�
   assert.deepEqual(issues, [])
 
   const expectedCatalog = assets.filter(
-    (asset) =>
-      asset.name.trim() !== '' &&
-      !(asset.kind === 'indicator' && (asset.description ?? '').trim() === ''),
+    (asset) => asset.name.trim() !== '' && (asset.description ?? '').trim() !== '',
   )
   assert.equal(entries.filter((entry) => entry.origin === 'catalog').length, expectedCatalog.length)
 
-  for (const asset of assets.filter((item) => item.name.trim() === '')) {
+  const skippedAssets = assets.filter(
+    (item) => item.name.trim() === '' || (item.description ?? '').trim() === '',
+  )
+  assert.ok(skippedAssets.length > 0)
+  for (const asset of skippedAssets) {
     const id = assetEntryId(asset.kind, asset.key)
     assert.equal(entries.some((entry) => entry.id === id), false, id)
   }
 
-  const emptyIndicators = assets.filter(
-    (item) => item.kind === 'indicator' && (item.description ?? '').trim() === '',
-  )
-  assert.ok(emptyIndicators.length > 0)
-  for (const asset of emptyIndicators) {
-    const id = assetEntryId(asset.kind, asset.key)
+  for (const id of ['job:dnc', 'job:smn', 'role:all', 'entity:m6s-boss', 'action:31399']) {
     assert.equal(entries.some((entry) => entry.id === id), false, id)
   }
 })

@@ -1,0 +1,14 @@
+{
+  "key": "barrier-healer",
+  "name": "盾奶",
+  "icons": [
+    "role/barrier-healer.webp"
+  ],
+  "status": "active",
+  "iconStatus": "ok",
+  "source": {
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/123.webp)",
+    "patch": "7.4"
+  }
+}

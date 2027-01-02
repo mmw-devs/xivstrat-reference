@@ -2,13 +2,14 @@
   "key": "dps-healer",
   "name": "D/H",
   "icons": [
-    "pixi/role/dps.png",
-    "pixi/role/healer.png"
+    "role/dps@5de92964.webp",
+    "role/healer@f5b62073.webp"
   ],
   "status": "active",
   "iconStatus": "ok",
   "source": {
-    "type": "legacy",
-    "ref": "旧项目 src/components/RoleIcon.astro 与 src/pixi/role.ts"
+    "type": "game-data",
+    "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/53.webp, board/objects/50.webp)",
+    "patch": "7.4"
   }
 }

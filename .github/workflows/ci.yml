@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,27 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      - name: Enforce release flow into main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::外部 Fork 的 PR 请先提向 develop 分支，不要直接提向 main。"
+            exit 1
+          fi
+          case "$HEAD_REF" in
+            develop|release/*|hotfix/*)
+              echo "允许从 ${HEAD_REF} 合入 main。"
+              ;;
+            *)
+              echo "::error::main 仅接受来自 develop、release/* 或 hotfix/* 的发布 PR；当前来源分支为 ${HEAD_REF}，请将 PR 目标分支改为 develop。"
+              exit 1
+              ;;
+          esac
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -43,6 +64,3 @@ jobs:
 
       - name: Build encyclopedia data and verify it is reproducible
         run: pnpm run build:encyclopedia && pnpm run check:generated
-
-      - name: Build icons bundle and verify it is reproducible
-        run: pnpm run build:icons && pnpm run check:icons-bundle

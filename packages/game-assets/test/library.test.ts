@@ -9,27 +9,39 @@ import {
   getAssetByIdentifier,
   getBuff,
   getEntity,
+  getIndicator,
   getJob,
   getRole,
   isAssetKind,
   listAllAssets,
   listAssets,
   parseAssetRef,
+  resolveAssetIconUrls,
   resolveAssetUrl,
+  resolveIconUrl,
 } from '../src/index.ts'
 
 test('角色选择器：key 定位，组合键使用连字符', () => {
   const any = getRole('any')
   assert.equal(any?.kind, 'role')
   assert.equal(any?.name, '任一角色')
-  assert.equal(any?.icon, 'pixi/role/any.png')
-  assert.deepEqual(any?.icons, ['pixi/role/any.png'])
+  assert.equal(any?.icon, 'role/any@a68e2de9.webp')
+  assert.deepEqual(any?.icons, ['role/any@a68e2de9.webp'])
   assert.equal(any?.gameId, undefined)
 
   const combined = getRole('tank-healer')
   assert.equal(combined?.name, 'T/H')
-  assert.deepEqual(combined?.icons, ['pixi/role/tank.png', 'pixi/role/healer.png'])
+  assert.deepEqual(combined?.icons, ['role/tank@d8b8f017.webp', 'role/healer@f5b62073.webp'])
   assert.equal(getRole('tank|healer'), undefined)
+  assert.equal(getRole('tank')?.icon, 'role/tank@d8b8f017.webp')
+  assert.equal(getJob('tank')?.icon, 'role/tank@d8b8f017.webp')
+
+  assert.equal(getRole('tank-1')?.name, 'T1')
+  assert.equal(getRole('tank-1')?.icon, 'role/tank-1.webp')
+  assert.equal(getRole('dps-1')?.name, 'D1')
+  assert.equal(getRole('dps-1')?.icon, 'role/dps-1.webp')
+  assert.equal(getRole('pure-healer')?.name, '纯奶')
+  assert.equal(getRole('pure-healer')?.icon, 'role/pure-healer.webp')
 
   assert.equal(getRole('boss')?.icon, 'pixi/enemy/061712.png')
   assert.equal(getRole('boss')?.name, '')
@@ -39,15 +51,19 @@ test('角色选择器：key 定位，组合键使用连字符', () => {
 test('职业：内容键小写，游戏标识保留大写并可按 gameId 反查', () => {
   const pld = getJob('pld')
   assert.equal(pld?.name, '骑士')
-  assert.equal(pld?.icon, 'pixi/job/PLD.png')
+  assert.equal(pld?.icon, 'job/pld@7cf05035.webp')
   assert.equal(pld?.gameId, 'PLD')
   assert.equal(getJob('PLD'), undefined)
   assert.deepEqual(getAssetByGameId('job', 'PLD').map((asset) => asset.key), ['pld'])
 
+  assert.equal(getJob('blu')?.name, '青魔')
+  assert.equal(getJob('blu')?.gameId, 'BLU')
+  assert.equal(getJob('blu')?.icon, 'job/blu.webp')
+
   const tank = getJob('tank')
   assert.equal(tank?.name, 'T')
   assert.equal(tank?.gameId, undefined)
-  assert.equal(getJob('magic')?.icon, 'pixi/job/MAGIC.png')
+  assert.equal(getJob('magic')?.icon, 'role/magic@9961b678.webp')
 })
 
 test('状态完整条目与按层切换的图标', () => {
@@ -79,19 +95,23 @@ test('副本专属状态的名称、说明、配色与显式占位状态', () =>
   const placeholder = getBuff(214152)
   assert.equal(placeholder?.iconStatus, 'placeholder')
   assert.equal(placeholder?.status, 'active')
-  assert.equal(
-    placeholder?.icon,
-    'https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png',
-  )
+  assert.equal(placeholder?.icon, 'buff/214152.webp')
 })
 
-test('技能与敌人', () => {
+test('技能、敌人与战斗标记', () => {
   assert.equal(getAction(31399)?.name, '极限技')
   assert.equal(getAction(31399)?.icon, 'action/31399.webp')
   assert.equal(getAction(31399)?.gameId, '31399')
   assert.equal(getEntity('061712')?.icon, 'pixi/enemy/061712.png')
   assert.equal(getEntity('061712')?.gameId, '061712')
   assert.equal(getEntity('061707')?.icon, 'pixi/enemy/061707.png')
+  assert.equal(getIndicator('waymark-1')?.name, '场地标点 1')
+  assert.deepEqual(getIndicator('waymark-1')?.icons, ['indicator/waymark-1.webp'])
+  assert.equal(getIndicator('attack-1')?.icon, 'indicator/attack-1.webp')
+  assert.equal(getIndicator('limit-cut-1')?.icon, 'indicator/limit-cut-1.webp')
+  assert.equal(getIndicator('stack')?.icon, 'indicator/stack.webp')
+  assert.equal(getIndicator('tower-1')?.icon, 'indicator/tower-1.webp')
+  assert.equal(getIndicator('rotate-cw')?.icon, 'indicator/rotate-cw.webp')
 })
 
 test('按内容键查询、缺失项与列表口径', () => {
@@ -116,13 +136,32 @@ test('按 gameId 反查返回列表，不假定唯一；前导零保持字符串
   assert.deepEqual(getAssetByGameId('buff', ''), [])
 })
 
-test('图片地址解析', () => {
+test('图片地址解析与静态图标映射解析', () => {
   assert.equal(resolveAssetUrl('buff/215520.webp', 'https://cos.xivstrat.cn'), 'https://cos.xivstrat.cn/buff/215520.webp')
   assert.equal(resolveAssetUrl('pixi/job/PLD.png', 'https://cos.xivstrat.cn/'), 'https://cos.xivstrat.cn/pixi/job/PLD.png')
+  assert.equal(resolveAssetUrl('buff/215520.webp', '/icons'), '/icons/buff/215520.webp')
+  assert.equal(resolveAssetUrl('/buff/215520.webp', '../../icons/'), '../../icons/buff/215520.webp')
   assert.equal(
-    resolveAssetUrl('https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png', 'https://cos.xivstrat.cn'),
+    resolveAssetUrl('https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png', '/icons'),
     'https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png',
   )
+
+  const iconMap = {
+    'role/tank@d8b8f017.webp': 'file:///icons/role/tank@d8b8f017.webp',
+    'role/healer@f5b62073.webp': 'file:///icons/role/healer@f5b62073.webp',
+  }
+  assert.equal(resolveIconUrl('role/tank@d8b8f017.webp', iconMap), 'file:///icons/role/tank@d8b8f017.webp')
+  assert.equal(resolveIconUrl('missing.webp', iconMap), undefined)
+  assert.equal(resolveIconUrl('', iconMap), undefined)
+  assert.equal(resolveIconUrl('toString', iconMap), undefined)
+
+  const tankHealer = getRole('tank-healer')
+  assert.ok(tankHealer)
+  assert.deepEqual(resolveAssetIconUrls(tankHealer, iconMap), [
+    'file:///icons/role/tank@d8b8f017.webp',
+    'file:///icons/role/healer@f5b62073.webp',
+  ])
+  assert.equal(resolveAssetIconUrls({ icons: ['role/tank@d8b8f017.webp', 'missing.webp'] }, iconMap), undefined)
 })
 
 test('规范引用：kind:key 的生成与解析', () => {

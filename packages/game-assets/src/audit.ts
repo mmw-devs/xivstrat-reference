@@ -129,6 +129,18 @@ export function auditCatalog(
   const allRefs = new Set(
     ASSET_KINDS.flatMap((kind) => (recordsByKind[kind] ?? []).map((record) => `${kind}:${record.key}`)),
   )
+  // 注册表轻量冗余：允许其他条目共享某个已存在的规范/版本化图标路径。
+  const allOwnedStandardPaths = new Set<string>()
+  for (const kind of ASSET_KINDS) {
+    for (const record of recordsByKind[kind] ?? []) {
+      for (const icon of record.icons) {
+        const iconPath = typeof icon === 'string' ? icon.trim() : ''
+        if (iconPath !== '' && isStandardIconPath(kind, record.key, iconPath)) {
+          allOwnedStandardPaths.add(iconPath)
+        }
+      }
+    }
+  }
 
   for (const kind of ASSET_KINDS) {
     const records = recordsByKind[kind] ?? []
@@ -193,7 +205,11 @@ export function auditCatalog(
           issues.push({ severity: 'error', kind, key, code: 'empty-icon', message: '存在空的图标路径' })
           continue
         }
-        if (!isStandardIconPath(kind, key, iconPath) && !allowlist.has(iconPath)) {
+        if (
+          !isStandardIconPath(kind, key, iconPath) &&
+          !allOwnedStandardPaths.has(iconPath) &&
+          !allowlist.has(iconPath)
+        ) {
           issues.push({
             severity: 'error',
             kind,

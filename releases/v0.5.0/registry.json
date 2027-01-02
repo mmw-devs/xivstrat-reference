@@ -1,0 +1,3430 @@
+{
+  "formatVersion": 1,
+  "package": "@mmw-devs/xivstrat-reference",
+  "version": "0.5.0",
+  "assets": [
+    {
+      "key": "all",
+      "name": "全员",
+      "icons": [
+        "role/all@c2128c7f.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/2.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/all@c2128c7f.webp"
+    },
+    {
+      "key": "any",
+      "name": "任一角色",
+      "icons": [
+        "role/any@a68e2de9.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/1.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/any@a68e2de9.webp"
+    },
+    {
+      "key": "barrier-healer",
+      "name": "盾奶",
+      "icons": [
+        "role/barrier-healer.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/123.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/barrier-healer.webp"
+    },
+    {
+      "key": "boss",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061712.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/RoleIcon.astro 与 src/pixi/role.ts"
+      },
+      "kind": "role",
+      "icon": "pixi/enemy/061712.png"
+    },
+    {
+      "key": "dps",
+      "name": "D",
+      "icons": [
+        "role/dps@5de92964.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/53.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/dps@5de92964.webp"
+    },
+    {
+      "key": "dps-1",
+      "name": "D1",
+      "icons": [
+        "role/dps-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/54.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/dps-1.webp"
+    },
+    {
+      "key": "dps-2",
+      "name": "D2",
+      "icons": [
+        "role/dps-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/55.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/dps-2.webp"
+    },
+    {
+      "key": "dps-3",
+      "name": "D3",
+      "icons": [
+        "role/dps-3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/56.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/dps-3.webp"
+    },
+    {
+      "key": "dps-4",
+      "name": "D4",
+      "icons": [
+        "role/dps-4.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/extra/party/57.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/dps-4.webp"
+    },
+    {
+      "key": "dps-healer",
+      "name": "D/H",
+      "icons": [
+        "role/dps@5de92964.webp",
+        "role/healer@f5b62073.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/53.webp, board/objects/50.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/dps@5de92964.webp"
+    },
+    {
+      "key": "dps-tank",
+      "name": "D/T",
+      "icons": [
+        "role/dps@5de92964.webp",
+        "role/tank@d8b8f017.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/53.webp, board/objects/47.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/dps@5de92964.webp"
+    },
+    {
+      "key": "enemy-level1",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061707.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/RoleIcon.astro 与 src/pixi/role.ts"
+      },
+      "kind": "role",
+      "icon": "pixi/enemy/061707.png"
+    },
+    {
+      "key": "healer",
+      "name": "H",
+      "icons": [
+        "role/healer@f5b62073.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/50.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/healer@f5b62073.webp"
+    },
+    {
+      "key": "healer-1",
+      "name": "H1",
+      "icons": [
+        "role/healer-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/51.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/healer-1.webp"
+    },
+    {
+      "key": "healer-2",
+      "name": "H2",
+      "icons": [
+        "role/healer-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/52.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/healer-2.webp"
+    },
+    {
+      "key": "healer-dps",
+      "name": "H/D",
+      "icons": [
+        "role/healer@f5b62073.webp",
+        "role/dps@5de92964.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/50.webp, board/objects/53.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/healer@f5b62073.webp"
+    },
+    {
+      "key": "healer-tank",
+      "name": "H/T",
+      "icons": [
+        "role/healer@f5b62073.webp",
+        "role/tank@d8b8f017.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/50.webp, board/objects/47.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/healer@f5b62073.webp"
+    },
+    {
+      "key": "magic",
+      "name": "法系",
+      "icons": [
+        "role/magic@9961b678.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/121.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/magic@9961b678.webp"
+    },
+    {
+      "key": "melee",
+      "name": "近战",
+      "icons": [
+        "role/melee@c9de97eb.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/118.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/melee@c9de97eb.webp"
+    },
+    {
+      "key": "melee-1",
+      "name": "近战 1",
+      "icons": [
+        "role/melee-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/54.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/melee-1.webp"
+    },
+    {
+      "key": "melee-2",
+      "name": "近战 2",
+      "icons": [
+        "role/melee-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/55.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/melee-2.webp"
+    },
+    {
+      "key": "pure-healer",
+      "name": "纯奶",
+      "icons": [
+        "role/pure-healer.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/122.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/pure-healer.webp"
+    },
+    {
+      "key": "ranged",
+      "name": "远敏",
+      "icons": [
+        "role/ranged@b8958056.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/120.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/ranged@b8958056.webp"
+    },
+    {
+      "key": "ranged-1",
+      "name": "远程 1",
+      "icons": [
+        "role/ranged-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/56.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/ranged-1.webp"
+    },
+    {
+      "key": "ranged-2",
+      "name": "远程 2",
+      "icons": [
+        "role/ranged-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/57.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/ranged-2.webp"
+    },
+    {
+      "key": "ranged-magic",
+      "name": "远程",
+      "icons": [
+        "role/ranged-magic@8d28e615.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/119.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/ranged-magic@8d28e615.webp"
+    },
+    {
+      "key": "tank",
+      "name": "T",
+      "icons": [
+        "role/tank@d8b8f017.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/47.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/tank@d8b8f017.webp"
+    },
+    {
+      "key": "tank-1",
+      "name": "T1",
+      "icons": [
+        "role/tank-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/48.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/tank-1.webp"
+    },
+    {
+      "key": "tank-2",
+      "name": "T2",
+      "icons": [
+        "role/tank-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/49.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/tank-2.webp"
+    },
+    {
+      "key": "tank-dps",
+      "name": "T/D",
+      "icons": [
+        "role/tank@d8b8f017.webp",
+        "role/dps@5de92964.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/47.webp, board/objects/53.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/tank@d8b8f017.webp"
+    },
+    {
+      "key": "tank-healer",
+      "name": "T/H",
+      "icons": [
+        "role/tank@d8b8f017.webp",
+        "role/healer@f5b62073.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/47.webp, board/objects/50.webp)",
+        "patch": "7.4"
+      },
+      "kind": "role",
+      "icon": "role/tank@d8b8f017.webp"
+    },
+    {
+      "key": "ast",
+      "gameId": "AST",
+      "name": "占星",
+      "icons": [
+        "job/ast@28a5ad50.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/39.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/ast@28a5ad50.webp"
+    },
+    {
+      "key": "blm",
+      "gameId": "BLM",
+      "name": "黑魔",
+      "icons": [
+        "job/blm@36035f4f.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/33.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/blm@36035f4f.webp"
+    },
+    {
+      "key": "blu",
+      "gameId": "BLU",
+      "name": "青魔",
+      "icons": [
+        "job/blu.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/42.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/blu.webp"
+    },
+    {
+      "key": "brd",
+      "gameId": "BRD",
+      "name": "诗人",
+      "icons": [
+        "job/brd@15122794.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/31.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/brd@15122794.webp"
+    },
+    {
+      "key": "dnc",
+      "gameId": "DNC",
+      "name": "舞者",
+      "icons": [
+        "job/dnc@7435d455.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/44.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/dnc@7435d455.webp"
+    },
+    {
+      "key": "dps",
+      "name": "D",
+      "icons": [
+        "role/dps@5de92964.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/53.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "role/dps@5de92964.webp"
+    },
+    {
+      "key": "drg",
+      "gameId": "DRG",
+      "name": "龙骑",
+      "icons": [
+        "job/drg@670b20d3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/30.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/drg@670b20d3.webp"
+    },
+    {
+      "key": "drk",
+      "gameId": "DRK",
+      "name": "暗骑",
+      "icons": [
+        "job/drk@127aad2b.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/38.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/drk@127aad2b.webp"
+    },
+    {
+      "key": "gnb",
+      "gameId": "GNB",
+      "name": "绝枪",
+      "icons": [
+        "job/gnb@b7b1088d.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/43.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/gnb@b7b1088d.webp"
+    },
+    {
+      "key": "healer",
+      "name": "H",
+      "icons": [
+        "role/healer@f5b62073.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/50.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "role/healer@f5b62073.webp"
+    },
+    {
+      "key": "magic",
+      "name": "法系",
+      "icons": [
+        "role/magic@9961b678.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/121.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "role/magic@9961b678.webp"
+    },
+    {
+      "key": "mch",
+      "gameId": "MCH",
+      "name": "机工",
+      "icons": [
+        "job/mch@2edc88cb.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/37.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/mch@2edc88cb.webp"
+    },
+    {
+      "key": "melee",
+      "name": "近战",
+      "icons": [
+        "role/melee@c9de97eb.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/118.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "role/melee@c9de97eb.webp"
+    },
+    {
+      "key": "mnk",
+      "gameId": "MNK",
+      "name": "武僧",
+      "icons": [
+        "job/mnk@db90bbbe.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/28.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/mnk@db90bbbe.webp"
+    },
+    {
+      "key": "nin",
+      "gameId": "NIN",
+      "name": "忍者",
+      "icons": [
+        "job/nin@c7dbf003.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/36.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/nin@c7dbf003.webp"
+    },
+    {
+      "key": "pct",
+      "gameId": "PCT",
+      "name": "画家",
+      "icons": [
+        "job/pct@d4fc33d1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/102.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/pct@d4fc33d1.webp"
+    },
+    {
+      "key": "pld",
+      "gameId": "PLD",
+      "name": "骑士",
+      "icons": [
+        "job/pld@7cf05035.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/27.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/pld@7cf05035.webp"
+    },
+    {
+      "key": "ranged",
+      "name": "远敏",
+      "icons": [
+        "role/ranged@b8958056.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/120.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "role/ranged@b8958056.webp"
+    },
+    {
+      "key": "rdm",
+      "gameId": "RDM",
+      "name": "赤魔",
+      "icons": [
+        "job/rdm@c60e8b88.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/41.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/rdm@c60e8b88.webp"
+    },
+    {
+      "key": "rpr",
+      "gameId": "RPR",
+      "name": "钐镰",
+      "icons": [
+        "job/rpr@5d4ef1d5.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/45.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/rpr@5d4ef1d5.webp"
+    },
+    {
+      "key": "sam",
+      "gameId": "SAM",
+      "name": "武士",
+      "icons": [
+        "job/sam@c4e56ab9.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/40.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/sam@c4e56ab9.webp"
+    },
+    {
+      "key": "sch",
+      "gameId": "SCH",
+      "name": "学者",
+      "icons": [
+        "job/sch@e63ea142.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/35.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/sch@e63ea142.webp"
+    },
+    {
+      "key": "sge",
+      "gameId": "SGE",
+      "name": "贤者",
+      "icons": [
+        "job/sge@e199e943.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/46.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/sge@e199e943.webp"
+    },
+    {
+      "key": "smn",
+      "gameId": "SMN",
+      "name": "召唤",
+      "icons": [
+        "job/smn@f87a0a82.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/34.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/smn@f87a0a82.webp"
+    },
+    {
+      "key": "tank",
+      "name": "T",
+      "icons": [
+        "role/tank@d8b8f017.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/47.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "role/tank@d8b8f017.webp"
+    },
+    {
+      "key": "vpr",
+      "gameId": "VPR",
+      "name": "蝰蛇",
+      "icons": [
+        "job/vpr@7b2776cf.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/101.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/vpr@7b2776cf.webp"
+    },
+    {
+      "key": "war",
+      "gameId": "WAR",
+      "name": "战士",
+      "icons": [
+        "job/war@6ca3c4c8.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/29.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/war@6ca3c4c8.webp"
+    },
+    {
+      "key": "whm",
+      "gameId": "WHM",
+      "name": "白魔",
+      "icons": [
+        "job/whm@ad0de413.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/32.webp)",
+        "patch": "7.4"
+      },
+      "kind": "job",
+      "icon": "job/whm@ad0de413.webp"
+    },
+    {
+      "key": "214152",
+      "gameId": "214152",
+      "name": "毒属性耐性降低",
+      "description": "受到毒属性攻击的伤害增加",
+      "icons": [
+        "buff/214152.webp"
+      ],
+      "nameVariant": "yellow",
+      "notes": "图标待更新，旧项目此处复制的魔法易伤图标",
+      "status": "active",
+      "iconStatus": "placeholder",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/214152.webp"
+    },
+    {
+      "key": "214224",
+      "gameId": "214224",
+      "name": "免除方向要求",
+      "description": "具有方向要求的技能击中时默认方向正确",
+      "icons": [
+        "buff/214224.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/214224.webp"
+    },
+    {
+      "key": "214260",
+      "gameId": "214260",
+      "name": "荆棘生死战 I",
+      "description": "身体被荆棘连接，体力逐渐流失",
+      "icons": [
+        "buff/07/m7s/214260.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m7s/214260.webp"
+    },
+    {
+      "key": "214261",
+      "gameId": "214261",
+      "name": "荆棘生死战 II",
+      "description": "身体被荆棘连接，体力逐渐流失",
+      "icons": [
+        "buff/07/m7s/214261.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m7s/214261.webp"
+    },
+    {
+      "key": "214262",
+      "gameId": "214262",
+      "name": "荆棘生死战 III",
+      "description": "身体被荆棘连接，体力加剧流失",
+      "icons": [
+        "buff/07/m7s/214262.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m7s/214262.webp"
+    },
+    {
+      "key": "214263",
+      "gameId": "214263",
+      "name": "荆棘生死战 IV",
+      "description": "身体被荆棘连接，体力严重流失",
+      "icons": [
+        "buff/07/m7s/214263.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m7s/214263.webp"
+    },
+    {
+      "key": "214264",
+      "gameId": "214264",
+      "name": "风之戒律",
+      "description": "身体被风属性以太缠绕，无法对同属性的狼首造成伤害",
+      "icons": [
+        "buff/07/m8s1/214264.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s1/214264.webp"
+    },
+    {
+      "key": "214265",
+      "gameId": "214265",
+      "name": "土之戒律",
+      "description": "身体被土属性以太缠绕，无法对同属性的狼首造成伤害",
+      "icons": [
+        "buff/07/m8s1/214265.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s1/214265.webp"
+    },
+    {
+      "key": "214266",
+      "gameId": "214266",
+      "name": "土之咒痕",
+      "description": "受到了土属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触土以太块时解除",
+      "icons": [
+        "buff/07/m8s1/214266.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s1/214266.webp"
+    },
+    {
+      "key": "214267",
+      "gameId": "214267",
+      "name": "风之咒痕",
+      "description": "受到了风属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触风以太块时解除",
+      "icons": [
+        "buff/07/m8s1/214267.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s1/214267.webp"
+    },
+    {
+      "key": "214268",
+      "gameId": "214268",
+      "name": "大地的束缚",
+      "description": "身体被魔咒束缚在地面上，无法跳跃",
+      "icons": [
+        "buff/07/m8s2/214268.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s2/214268.webp"
+    },
+    {
+      "key": "214269",
+      "gameId": "214269",
+      "name": "风之残响",
+      "description": "体内残留着风属性的魔力。效果时间结束时对周围发动魔法",
+      "icons": [
+        "buff/07/m8s2/214269.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s2/214269.webp"
+    },
+    {
+      "key": "214270",
+      "gameId": "214270",
+      "name": "土之残响",
+      "description": "体内残留着土属性的魔力。效果时间结束时对周围发动魔法",
+      "icons": [
+        "buff/07/m8s2/214270.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s2/214270.webp"
+    },
+    {
+      "key": "214271",
+      "gameId": "214271",
+      "name": "孤狼的近咒",
+      "description": "与受到同种诅咒的人距离过远时会引发大爆炸",
+      "icons": [
+        "buff/07/m8s2/214271.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s2/214271.webp"
+    },
+    {
+      "key": "214272",
+      "gameId": "214272",
+      "name": "孤狼的远咒",
+      "description": "与受到同种诅咒的人距离过近时会引发大爆炸",
+      "icons": [
+        "buff/07/m8s2/214272.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s2/214272.webp"
+    },
+    {
+      "key": "214273",
+      "gameId": "214273",
+      "name": "中暑",
+      "description": "身处酷暑环境，体力逐渐流失",
+      "icons": [
+        "buff/07/m6s/214273.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/214273.webp"
+    },
+    {
+      "key": "214274",
+      "gameId": "214274",
+      "name": "翅膀标记",
+      "description": "身体被画上了翅膀。效果时间结束时向正前方移动",
+      "icons": [
+        "buff/07/m6s/214274.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/214274.webp"
+    },
+    {
+      "key": "214275",
+      "gameId": "214275",
+      "name": "暖色调",
+      "description": "受到暖色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高",
+      "icons": [
+        "buff/07/m6s/214275.webp"
+      ],
+      "nameVariant": "orange",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/214275.webp"
+    },
+    {
+      "key": "214276",
+      "gameId": "214276",
+      "name": "冷色调",
+      "description": "受到冷色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高",
+      "icons": [
+        "buff/07/m6s/214276.webp"
+      ],
+      "nameVariant": "blue",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/214276.webp"
+    },
+    {
+      "key": "214277",
+      "gameId": "214277",
+      "name": "黏黏慕斯怪",
+      "description": "身体被粘性物质包裹，无法移动。效果时间结束时发生爆炸",
+      "icons": [
+        "buff/07/m6s/214277.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/214277.webp"
+    },
+    {
+      "key": "214278",
+      "gameId": "214278",
+      "name": "热积蓄",
+      "description": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击",
+      "icons": [
+        "buff/07/m6s/214278.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/214278.webp"
+    },
+    {
+      "key": "214280",
+      "gameId": "214280",
+      "name": "蹦迪",
+      "description": "收到了邀请，不跳舞就浑身难受，效果时间结束时身体会擅自摆起舞姿，此时未在聚光灯下则会发生事故",
+      "icons": [
+        "buff/07/m5s/214280.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m5s/214280.webp"
+    },
+    {
+      "key": "214281",
+      "gameId": "214281",
+      "name": "音频炸弹 α",
+      "description": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸",
+      "icons": [
+        "buff/07/m5s/214281.webp"
+      ],
+      "nameVariant": "amber",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m5s/214281.webp"
+    },
+    {
+      "key": "214282",
+      "gameId": "214282",
+      "name": "音频炸弹 β",
+      "description": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸",
+      "icons": [
+        "buff/07/m5s/214282.webp"
+      ],
+      "nameVariant": "indigo",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m5s/214282.webp"
+    },
+    {
+      "key": "214283",
+      "gameId": "214283",
+      "name": "完美节奏",
+      "description": "完美跳完了整场登天夜狂热，情绪高亢。攻击所造成的伤害提高",
+      "icons": [
+        "buff/07/m5s/214283.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m5s/214283.webp"
+    },
+    {
+      "key": "214284",
+      "gameId": "214284",
+      "name": "高光时刻",
+      "description": "完成了舞步的收尾姿势，注意力过于集中在摆姿势，自身所受魔法伤害提高",
+      "icons": [
+        "buff/07/m5s/214284.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m5s/214284.webp"
+    },
+    {
+      "key": "214285",
+      "gameId": "214285",
+      "name": "至暗时刻",
+      "description": "没能完成舞步的收尾姿势，狠狠摔了一跤，自身所受魔法伤害大幅提高",
+      "icons": [
+        "buff/07/m5s/214285.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m5s/214285.webp"
+    },
+    {
+      "key": "214286",
+      "gameId": "214286",
+      "name": "伴舞波动耐性降低",
+      "description": "对抗伴舞波动的耐性有显著降低",
+      "icons": [
+        "buff/07/m5s/214286.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m5s/214286.webp"
+    },
+    {
+      "key": "214288",
+      "gameId": "214288",
+      "name": "重热积蓄",
+      "description": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击",
+      "icons": [
+        "buff/07/m6s/214288.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/214288.webp"
+    },
+    {
+      "key": "215003",
+      "gameId": "215003",
+      "name": "止步",
+      "description": "无法自由移动",
+      "icons": [
+        "buff/215003.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215003.webp"
+    },
+    {
+      "key": "215004",
+      "gameId": "215004",
+      "name": "眩晕",
+      "description": "无法做出任何行动",
+      "icons": [
+        "buff/215004.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215004.webp"
+    },
+    {
+      "key": "215020",
+      "gameId": "215020",
+      "name": "受伤加重",
+      "description": "受到攻击的伤害增加",
+      "icons": [
+        "buff/215020.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215020.webp"
+    },
+    {
+      "key": "215028",
+      "gameId": "215028",
+      "name": "火属性耐性提升",
+      "description": "对火属性的耐性有所提高",
+      "icons": [
+        "buff/215028.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215028.webp"
+    },
+    {
+      "key": "215044",
+      "gameId": "215044",
+      "name": "击倒",
+      "description": "被击倒在地，无法移动或发动技能",
+      "icons": [
+        "buff/215044.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215044.webp"
+    },
+    {
+      "key": "215053",
+      "gameId": "215053",
+      "name": "物理受伤加重",
+      "description": "受到物理攻击的伤害增加",
+      "icons": [
+        "buff/215053.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215053.webp"
+    },
+    {
+      "key": "215057",
+      "gameId": "215057",
+      "name": "魔法受伤加重",
+      "description": "受到魔法攻击的伤害增加",
+      "icons": [
+        "buff/215057.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215057.webp"
+    },
+    {
+      "key": "215067",
+      "gameId": "215067",
+      "name": "持续伤害",
+      "description": "无属性持续伤害，体力逐渐流失",
+      "icons": [
+        "buff/215067.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215067.webp"
+    },
+    {
+      "key": "215076",
+      "gameId": "215076",
+      "name": "体力衰减",
+      "description": "体力最大值降低",
+      "icons": [
+        "buff/215076.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215076.webp"
+    },
+    {
+      "key": "215078",
+      "gameId": "215078",
+      "name": "魔力衰减",
+      "description": "魔力最大值降低",
+      "icons": [
+        "buff/215078.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215078.webp"
+    },
+    {
+      "key": "215370",
+      "gameId": "215370",
+      "name": "无法使用传送装置",
+      "description": "传送对身体造成了负担，暂时无法使用传送装置",
+      "icons": [
+        "buff/07/m8s2/215370.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m8s2/215370.webp"
+    },
+    {
+      "key": "215503",
+      "gameId": "215503",
+      "name": "死亡宣告",
+      "description": "倒计时为0时会陷入无法战斗状态",
+      "icons": [
+        "buff/215503.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215503.webp"
+    },
+    {
+      "key": "215519",
+      "gameId": "215519",
+      "name": "伤害提高",
+      "description": "攻击所造成的伤害提高",
+      "icons": [
+        "buff/215519.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215519.webp"
+    },
+    {
+      "key": "215520",
+      "gameId": "215520",
+      "name": "伤害降低",
+      "description": "攻击所造成的伤害降低",
+      "icons": [
+        "buff/215520.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215520.webp"
+    },
+    {
+      "key": "215529",
+      "gameId": "215529",
+      "name": "水毒",
+      "description": "水属性持续伤害，体力逐渐流失",
+      "icons": [
+        "buff/215529.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215529.webp"
+    },
+    {
+      "key": "215530",
+      "gameId": "215530",
+      "name": "出血",
+      "description": "无属性持续伤害，体力逐渐流失",
+      "icons": [
+        "buff/215530.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215530.webp"
+    },
+    {
+      "key": "215595",
+      "gameId": "215595",
+      "name": "火属性耐性大幅降低",
+      "description": "对抗火属性的耐性有显著降低",
+      "icons": [
+        "buff/215595.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215595.webp"
+    },
+    {
+      "key": "215597",
+      "gameId": "215597",
+      "name": "雷属性耐性大幅降低",
+      "description": "对抗雷属性的耐性有显著降低",
+      "icons": [
+        "buff/215597.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215597.webp"
+    },
+    {
+      "key": "215769",
+      "gameId": "215769",
+      "name": "下陷",
+      "description": "身体逐渐下沉，移动速度逐渐降低，身体完全沉下去会陷入无法战斗状态",
+      "icons": [
+        "buff/215769.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215769.webp"
+    },
+    {
+      "key": "215786",
+      "gameId": "215786",
+      "name": "斩击耐性降低",
+      "description": "对抗斩击攻击的耐性有所降低",
+      "icons": [
+        "buff/215786.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/215786.webp"
+    },
+    {
+      "key": "217061",
+      "gameId": "217061",
+      "name": "伤害提高",
+      "description": "攻击所造成的伤害提高",
+      "icons": [
+        "buff/217061.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/217061.webp"
+    },
+    {
+      "key": "219486",
+      "gameId": "219486",
+      "name": "生气猫",
+      "description": "没能抢到以太，气急败坏中",
+      "icons": [
+        "buff/07/m6s/219486.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/07/m6s/219486.webp"
+    },
+    {
+      "key": "219941",
+      "gameId": "219941",
+      "name": "持续伤害",
+      "description": "无属性持续伤害，体力逐渐流失",
+      "icons": [
+        "buff/219941.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/buff 与副本 _components 目录"
+      },
+      "kind": "buff",
+      "icon": "buff/219941.webp"
+    },
+    {
+      "key": "31399",
+      "gameId": "31399",
+      "name": "极限技",
+      "icons": [
+        "action/31399.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/action/LimitBreak.astro"
+      },
+      "kind": "action",
+      "icon": "action/31399.webp"
+    },
+    {
+      "key": "061707",
+      "gameId": "061707",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061707.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/RoleIcon.astro 的敌人图标映射"
+      },
+      "kind": "entity",
+      "icon": "pixi/enemy/061707.png"
+    },
+    {
+      "key": "061712",
+      "gameId": "061712",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061712.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "旧项目 src/components/RoleIcon.astro 的敌人图标映射"
+      },
+      "kind": "entity",
+      "icon": "pixi/enemy/061712.png"
+    },
+    {
+      "key": "m6s-boss",
+      "name": "M6S首领",
+      "icons": [
+        "entity/m6s-boss.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/entity_icons/boss.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m6s-boss.webp"
+    },
+    {
+      "key": "m6s-cactus",
+      "name": "仙人掌",
+      "icons": [
+        "entity/m6s-cactus.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/entity_icons/cactus.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m6s-cactus.webp"
+    },
+    {
+      "key": "m6s-feather-ray",
+      "name": "鱼",
+      "icons": [
+        "entity/m6s-feather-ray.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/entity_icons/feather_ray.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m6s-feather-ray.webp"
+    },
+    {
+      "key": "m6s-gimme-cat",
+      "name": "猫",
+      "icons": [
+        "entity/m6s-gimme-cat.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/entity_icons/gimme_cat.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m6s-gimme-cat.webp"
+    },
+    {
+      "key": "m6s-jabberwock",
+      "name": "马",
+      "icons": [
+        "entity/m6s-jabberwock.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/entity_icons/jabberwock.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m6s-jabberwock.webp"
+    },
+    {
+      "key": "m6s-mu",
+      "name": "松鼠",
+      "icons": [
+        "entity/m6s-mu.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/entity_icons/mu.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m6s-mu.webp"
+    },
+    {
+      "key": "m6s-yan",
+      "name": "羊",
+      "icons": [
+        "entity/m6s-yan.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/entity_icons/yan.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m6s-yan.webp"
+    },
+    {
+      "key": "m7s-blooming-abomination",
+      "name": "恨心花芽",
+      "icons": [
+        "entity/m7s-blooming-abomination.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m7s/entity_icons/blooming_abomination.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m7s-blooming-abomination.webp"
+    },
+    {
+      "key": "m7s-boss",
+      "name": "野蛮恨心",
+      "icons": [
+        "entity/m7s-boss.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m7s/entity_icons/boss.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m7s-boss.webp"
+    },
+    {
+      "key": "m8s1-boss",
+      "name": "剑嚎",
+      "icons": [
+        "entity/m8s1-boss.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m8s1/entity_icons/boss.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m8s1-boss.webp"
+    },
+    {
+      "key": "m8s1-font-of-earth-aether",
+      "name": "土以太",
+      "icons": [
+        "entity/m8s1-font-of-earth-aether.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m8s1/entity_icons/font_of_earth_aether.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m8s1-font-of-earth-aether.webp"
+    },
+    {
+      "key": "m8s1-font-of-wind-aether",
+      "name": "风以太",
+      "icons": [
+        "entity/m8s1-font-of-wind-aether.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m8s1/entity_icons/font_of_wind_aether.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m8s1-font-of-wind-aether.webp"
+    },
+    {
+      "key": "m8s1-gleaming-fang",
+      "name": "光牙",
+      "icons": [
+        "entity/m8s1-gleaming-fang.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m8s1/entity_icons/gleaming_fang.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m8s1-gleaming-fang.webp"
+    },
+    {
+      "key": "m8s1-wolf-of-stone-1",
+      "name": "土狼首",
+      "icons": [
+        "entity/m8s1-wolf-of-stone-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m8s1/entity_icons/wolf_of_stone_1.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m8s1-wolf-of-stone-1.webp"
+    },
+    {
+      "key": "m8s1-wolf-of-wind-1",
+      "name": "风狼首",
+      "icons": [
+        "entity/m8s1-wolf-of-wind-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m8s1/entity_icons/wolf_of_wind_1.webp"
+      },
+      "kind": "entity",
+      "icon": "entity/m8s1-wolf-of-wind-1.webp"
+    },
+    {
+      "key": "attack-1",
+      "name": "攻击 1",
+      "icons": [
+        "indicator/attack-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/65.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-1.webp"
+    },
+    {
+      "key": "attack-2",
+      "name": "攻击 2",
+      "icons": [
+        "indicator/attack-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/66.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-2.webp"
+    },
+    {
+      "key": "attack-3",
+      "name": "攻击 3",
+      "icons": [
+        "indicator/attack-3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/67.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-3.webp"
+    },
+    {
+      "key": "attack-4",
+      "name": "攻击 4",
+      "icons": [
+        "indicator/attack-4.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/68.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-4.webp"
+    },
+    {
+      "key": "attack-5",
+      "name": "攻击 5",
+      "icons": [
+        "indicator/attack-5.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/69.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-5.webp"
+    },
+    {
+      "key": "attack-6",
+      "name": "攻击 6",
+      "icons": [
+        "indicator/attack-6.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/115.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-6.webp"
+    },
+    {
+      "key": "attack-7",
+      "name": "攻击 7",
+      "icons": [
+        "indicator/attack-7.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/116.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-7.webp"
+    },
+    {
+      "key": "attack-8",
+      "name": "攻击 8",
+      "icons": [
+        "indicator/attack-8.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/117.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/attack-8.webp"
+    },
+    {
+      "key": "bind-1",
+      "name": "止步 1",
+      "icons": [
+        "indicator/bind-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/70.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/bind-1.webp"
+    },
+    {
+      "key": "bind-2",
+      "name": "止步 2",
+      "icons": [
+        "indicator/bind-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/71.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/bind-2.webp"
+    },
+    {
+      "key": "bind-3",
+      "name": "止步 3",
+      "icons": [
+        "indicator/bind-3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/72.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/bind-3.webp"
+    },
+    {
+      "key": "damage-type-magical",
+      "name": "魔法伤害",
+      "icons": [
+        "indicator/damage-type-magical.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · damage_type/magical.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/damage-type-magical.webp"
+    },
+    {
+      "key": "damage-type-physical",
+      "name": "物理伤害",
+      "icons": [
+        "indicator/damage-type-physical.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · damage_type/physical.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/damage-type-physical.webp"
+    },
+    {
+      "key": "damage-type-special",
+      "name": "特殊伤害",
+      "icons": [
+        "indicator/damage-type-special.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · damage_type/special.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/damage-type-special.webp"
+    },
+    {
+      "key": "damage-variant-skyward-leap",
+      "name": "分散标记（Skyward Leap）",
+      "icons": [
+        "indicator/damage-variant-skyward-leap.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · damage_variant/skyward_leap.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/damage-variant-skyward-leap.webp"
+    },
+    {
+      "key": "damage-variant-stack",
+      "name": "分摊",
+      "icons": [
+        "indicator/damage-variant-stack.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · damage_variant/stack.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/damage-variant-stack.webp"
+    },
+    {
+      "key": "exaflare",
+      "name": "移动步进范围",
+      "icons": [
+        "indicator/exaflare.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/126.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/exaflare.webp"
+    },
+    {
+      "key": "gaze",
+      "name": "视线攻击",
+      "icons": [
+        "indicator/gaze.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/13.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/gaze.webp"
+    },
+    {
+      "key": "highlight-circle",
+      "name": "高光圆圈",
+      "icons": [
+        "indicator/highlight-circle.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/135.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/highlight-circle.webp"
+    },
+    {
+      "key": "highlight-cross",
+      "name": "高光叉",
+      "icons": [
+        "indicator/highlight-cross.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/136.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/highlight-cross.webp"
+    },
+    {
+      "key": "highlight-square",
+      "name": "高光方块",
+      "icons": [
+        "indicator/highlight-square.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/137.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/highlight-square.webp"
+    },
+    {
+      "key": "highlight-triangle",
+      "name": "高光三角",
+      "icons": [
+        "indicator/highlight-triangle.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/138.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/highlight-triangle.webp"
+    },
+    {
+      "key": "ignore-1",
+      "name": "禁止 1",
+      "icons": [
+        "indicator/ignore-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/73.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/ignore-1.webp"
+    },
+    {
+      "key": "ignore-2",
+      "name": "禁止 2",
+      "icons": [
+        "indicator/ignore-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/74.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/ignore-2.webp"
+    },
+    {
+      "key": "knockback-linear",
+      "name": "直线击退",
+      "icons": [
+        "indicator/knockback-linear.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/110.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/knockback-linear.webp"
+    },
+    {
+      "key": "knockback-radial",
+      "name": "放射击退",
+      "icons": [
+        "indicator/knockback-radial.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/109.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/knockback-radial.webp"
+    },
+    {
+      "key": "limit-cut-1",
+      "name": "麻将 1",
+      "icons": [
+        "indicator/limit-cut-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit1.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-1.webp"
+    },
+    {
+      "key": "limit-cut-2",
+      "name": "麻将 2",
+      "icons": [
+        "indicator/limit-cut-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit2.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-2.webp"
+    },
+    {
+      "key": "limit-cut-3",
+      "name": "麻将 3",
+      "icons": [
+        "indicator/limit-cut-3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit3.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-3.webp"
+    },
+    {
+      "key": "limit-cut-4",
+      "name": "麻将 4",
+      "icons": [
+        "indicator/limit-cut-4.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit4.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-4.webp"
+    },
+    {
+      "key": "limit-cut-5",
+      "name": "麻将 5",
+      "icons": [
+        "indicator/limit-cut-5.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit5.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-5.webp"
+    },
+    {
+      "key": "limit-cut-6",
+      "name": "麻将 6",
+      "icons": [
+        "indicator/limit-cut-6.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit6.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-6.webp"
+    },
+    {
+      "key": "limit-cut-7",
+      "name": "麻将 7",
+      "icons": [
+        "indicator/limit-cut-7.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit7.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-7.webp"
+    },
+    {
+      "key": "limit-cut-8",
+      "name": "麻将 8",
+      "icons": [
+        "indicator/limit-cut-8.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan · public/marker/limit8.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/limit-cut-8.webp"
+    },
+    {
+      "key": "m5s-a-side-mark",
+      "name": "M5S A面头标",
+      "icons": [
+        "indicator/m5s-a-side-mark.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m5s/A-side_mark.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m5s-a-side-mark.webp"
+    },
+    {
+      "key": "m5s-b-side-mark",
+      "name": "M5S B面头标",
+      "icons": [
+        "indicator/m5s-b-side-mark.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m5s/B-side_mark.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m5s-b-side-mark.webp"
+    },
+    {
+      "key": "m6s-paint-mark-arrow",
+      "name": "M6S 绘画标记 · 箭头",
+      "icons": [
+        "indicator/m6s-paint-mark-arrow.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/arrow@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-arrow.webp"
+    },
+    {
+      "key": "m6s-paint-mark-bomb",
+      "name": "M6S 绘画标记 · 爆弹",
+      "icons": [
+        "indicator/m6s-paint-mark-bomb.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/bomb@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-bomb.webp"
+    },
+    {
+      "key": "m6s-paint-mark-final",
+      "name": "M6S 绘画标记 · 最终",
+      "icons": [
+        "indicator/m6s-paint-mark-final.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/final@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-final.webp"
+    },
+    {
+      "key": "m6s-paint-mark-fire",
+      "name": "M6S 绘画标记 · 火",
+      "icons": [
+        "indicator/m6s-paint-mark-fire.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/fire@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-fire.webp"
+    },
+    {
+      "key": "m6s-paint-mark-genseki",
+      "name": "M6S 绘画标记 · 原石",
+      "icons": [
+        "indicator/m6s-paint-mark-genseki.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/genseki@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-genseki.webp"
+    },
+    {
+      "key": "m6s-paint-mark-hane",
+      "name": "M6S 绘画标记 · 翅膀",
+      "icons": [
+        "indicator/m6s-paint-mark-hane.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/hane@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-hane.webp"
+    },
+    {
+      "key": "m6s-paint-mark-hanebomb",
+      "name": "M6S 绘画标记 · 带翼爆弹",
+      "icons": [
+        "indicator/m6s-paint-mark-hanebomb.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/hanebomb@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-hanebomb.webp"
+    },
+    {
+      "key": "m6s-paint-mark-morbol",
+      "name": "M6S 绘画标记 · 魔界花",
+      "icons": [
+        "indicator/m6s-paint-mark-morbol.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/morbol@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-morbol.webp"
+    },
+    {
+      "key": "m6s-paint-mark-succubus",
+      "name": "M6S 绘画标记 · 梦魔",
+      "icons": [
+        "indicator/m6s-paint-mark-succubus.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/succubus@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-succubus.webp"
+    },
+    {
+      "key": "m6s-paint-mark-thunder",
+      "name": "M6S 绘画标记 · 雷",
+      "icons": [
+        "indicator/m6s-paint-mark-thunder.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/thunder@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-thunder.webp"
+    },
+    {
+      "key": "m6s-paint-mark-wave1",
+      "name": "M6S 绘画标记 · 第1波",
+      "icons": [
+        "indicator/m6s-paint-mark-wave1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/wave1@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-wave1.webp"
+    },
+    {
+      "key": "m6s-paint-mark-wave2",
+      "name": "M6S 绘画标记 · 第2波",
+      "icons": [
+        "indicator/m6s-paint-mark-wave2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/wave2@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-wave2.webp"
+    },
+    {
+      "key": "m6s-paint-mark-wave3",
+      "name": "M6S 绘画标记 · 第3波",
+      "icons": [
+        "indicator/m6s-paint-mark-wave3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/wave3@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-wave3.webp"
+    },
+    {
+      "key": "m6s-paint-mark-wave4",
+      "name": "M6S 绘画标记 · 第4波",
+      "icons": [
+        "indicator/m6s-paint-mark-wave4.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "mmw-devs/xivstrat@ffeed1e · 07/m6s/paint_mark/wave4@3x.webp"
+      },
+      "kind": "indicator",
+      "icon": "indicator/m6s-paint-mark-wave4.webp"
+    },
+    {
+      "key": "marker-circle",
+      "name": "圆圈头标",
+      "icons": [
+        "indicator/marker-circle.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/76.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/marker-circle.webp"
+    },
+    {
+      "key": "marker-cross",
+      "name": "十字头标",
+      "icons": [
+        "indicator/marker-cross.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/77.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/marker-cross.webp"
+    },
+    {
+      "key": "marker-square",
+      "name": "方块头标",
+      "icons": [
+        "indicator/marker-square.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/75.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/marker-square.webp"
+    },
+    {
+      "key": "marker-triangle",
+      "name": "三角头标",
+      "icons": [
+        "indicator/marker-triangle.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/78.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/marker-triangle.webp"
+    },
+    {
+      "key": "proximity",
+      "name": "距离衰减",
+      "icons": [
+        "indicator/proximity.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/16.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/proximity.webp"
+    },
+    {
+      "key": "proximity-target",
+      "name": "距离衰减 · 目标型",
+      "icons": [
+        "indicator/proximity-target.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/107.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/proximity-target.webp"
+    },
+    {
+      "key": "rotate-ccw",
+      "name": "逆时针旋转",
+      "icons": [
+        "indicator/rotate-ccw.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/140.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/rotate-ccw.webp"
+    },
+    {
+      "key": "rotate-cw",
+      "name": "顺时针旋转",
+      "icons": [
+        "indicator/rotate-cw.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/139.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/rotate-cw.webp"
+    },
+    {
+      "key": "stack",
+      "name": "分摊伤害",
+      "icons": [
+        "indicator/stack.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/14.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/stack.webp"
+    },
+    {
+      "key": "stack-line",
+      "name": "直线分摊伤害",
+      "icons": [
+        "indicator/stack-line.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/15.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/stack-line.webp"
+    },
+    {
+      "key": "stack-multi",
+      "name": "连续分摊伤害",
+      "icons": [
+        "indicator/stack-multi.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/106.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/stack-multi.webp"
+    },
+    {
+      "key": "tankbuster",
+      "name": "强攻击",
+      "icons": [
+        "indicator/tankbuster.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/108.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/tankbuster.webp"
+    },
+    {
+      "key": "targeting",
+      "name": "针对目标预兆",
+      "icons": [
+        "indicator/targeting.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/112.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/targeting.webp"
+    },
+    {
+      "key": "targeting-blue",
+      "name": "瞄准标记 · 蓝",
+      "icons": [
+        "indicator/targeting-blue.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/132.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/targeting-blue.webp"
+    },
+    {
+      "key": "targeting-green",
+      "name": "瞄准标记 · 绿",
+      "icons": [
+        "indicator/targeting-green.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/134.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/targeting-green.webp"
+    },
+    {
+      "key": "targeting-purple",
+      "name": "瞄准标记 · 紫",
+      "icons": [
+        "indicator/targeting-purple.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/133.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/targeting-purple.webp"
+    },
+    {
+      "key": "targeting-red",
+      "name": "瞄准标记 · 红",
+      "icons": [
+        "indicator/targeting-red.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/131.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/targeting-red.webp"
+    },
+    {
+      "key": "tower",
+      "name": "踩塔",
+      "icons": [
+        "indicator/tower.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/111.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/tower.webp"
+    },
+    {
+      "key": "tower-1",
+      "name": "1人踩塔",
+      "icons": [
+        "indicator/tower-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/127.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/tower-1.webp"
+    },
+    {
+      "key": "tower-2",
+      "name": "2人踩塔",
+      "icons": [
+        "indicator/tower-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/128.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/tower-2.webp"
+    },
+    {
+      "key": "tower-3",
+      "name": "3人踩塔",
+      "icons": [
+        "indicator/tower-3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/129.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/tower-3.webp"
+    },
+    {
+      "key": "tower-4",
+      "name": "4人踩塔",
+      "icons": [
+        "indicator/tower-4.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "game-data",
+        "ref": "FFXIV 7.4 官方战术板 · mogworks/xivplan (board/objects/130.webp)",
+        "patch": "7.4"
+      },
+      "kind": "indicator",
+      "icon": "indicator/tower-4.webp"
+    },
+    {
+      "key": "waymark-1",
+      "name": "场地标点 1",
+      "icons": [
+        "indicator/waymark-1.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_1.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-1.webp"
+    },
+    {
+      "key": "waymark-2",
+      "name": "场地标点 2",
+      "icons": [
+        "indicator/waymark-2.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_2.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-2.webp"
+    },
+    {
+      "key": "waymark-3",
+      "name": "场地标点 3",
+      "icons": [
+        "indicator/waymark-3.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_3.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-3.webp"
+    },
+    {
+      "key": "waymark-4",
+      "name": "场地标点 4",
+      "icons": [
+        "indicator/waymark-4.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_4.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-4.webp"
+    },
+    {
+      "key": "waymark-a",
+      "name": "场地标点 A",
+      "icons": [
+        "indicator/waymark-a.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_a.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-a.webp"
+    },
+    {
+      "key": "waymark-b",
+      "name": "场地标点 B",
+      "icons": [
+        "indicator/waymark-b.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_b.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-b.webp"
+    },
+    {
+      "key": "waymark-c",
+      "name": "场地标点 C",
+      "icons": [
+        "indicator/waymark-c.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_c.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-c.webp"
+    },
+    {
+      "key": "waymark-d",
+      "name": "场地标点 D",
+      "icons": [
+        "indicator/waymark-d.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "manual",
+        "ref": "mogworks/xivplan@2d8d75a · public/marker/waymark_d.png"
+      },
+      "kind": "indicator",
+      "icon": "indicator/waymark-d.webp"
+    }
+  ]
+}

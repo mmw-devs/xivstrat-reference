@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { rawRecordsByKind } from '../packages/game-assets/src/records.ts'
 import { buildRegistry, REGISTRY_FORMAT_VERSION } from '../packages/game-assets/src/registry.ts'
@@ -31,6 +32,7 @@ function parseArgs(argv: string[]): { release: boolean; tag?: string } {
   const result: { release: boolean; tag?: string } = { release: false }
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
+    if (arg === '--') continue
     if (arg === '--release') result.release = true
     else if (arg === '--tag') {
       result.tag = argv[i + 1]
@@ -86,66 +88,123 @@ function checkRegistryShape(registry: RegistryFile, version: string, errors: str
   }
 }
 
-function checkIconImmutability(versions: { version: string; assets: readonly Asset[] }[], errors: string[]): void {
-  const publishedOwner = new Map<string, string>()
+function isRemoteIconUrl(icon: string): boolean {
+  return icon.startsWith('http://') || icon.startsWith('https://')
+}
+
+function listTagIconBlobs(tag: string): Map<string, string> {
+  const output = execFileSync('git', ['-C', repoRoot, 'ls-tree', '-r', tag, '--', 'icons'], {
+    encoding: 'utf8',
+  })
+  const blobs = new Map<string, string>()
+  for (const line of output.split('\n')) {
+    if (!line.trim()) continue
+    const match = /^\d+\s+blob\s+([0-9a-f]+)\ticons\/(.+)$/u.exec(line)
+    if (!match) continue
+    const hash = match[1]
+    const relPath = match[2]
+    if (hash && relPath) blobs.set(relPath, hash)
+  }
+  return blobs
+}
+
+function listWorkingIconBlobs(root: string): Map<string, string> {
+  const iconsDir = path.join(root, 'icons')
+  const blobs = new Map<string, string>()
+  if (!fs.existsSync(iconsDir)) return blobs
+  const files: string[] = []
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (entry.isFile()) files.push(full)
+    }
+  }
+  walk(iconsDir)
+  for (const full of files.sort()) {
+    const relPath = path.relative(iconsDir, full).split(path.sep).join('/')
+    const hash = execFileSync('git', ['hash-object', full], { encoding: 'utf8' }).trim()
+    blobs.set(relPath, hash)
+  }
+  return blobs
+}
+
+/**
+ * 图标路径-内容不可变检查：
+ * 1. 允许多个素材描述合法共享同一个已发布的物理图标路径；
+ * 2. 允许在新版本中把已被替换的旧路径移出 icons[]（旧版本由不可变 npm 包与 Git 标签保留）；
+ * 3. 同一物理路径一旦在历史标签中发布，其内容（git blob 哈希）不得改变；
+ * 4. 已有本地图标的素材若新增此前从未发布过的本地图标路径，新路径必须是带内容哈希的版本化路径。
+ */
+export function checkIconImmutability(
+  versions: { version: string; assets: readonly Asset[]; iconBlobs?: ReadonlyMap<string, string> }[],
+  errors: string[],
+  currentIconBlobs?: ReadonlyMap<string, string>,
+): void {
+  const publishedLocalPaths = new Set<string>()
+  const publishedBlobByPath = new Map<string, { version: string; hash: string }>()
+
   for (const [index, release] of versions.entries()) {
-    if (index === 0) {
+    if (release.iconBlobs) {
+      for (const [relPath, hash] of release.iconBlobs) {
+        const prevBlob = publishedBlobByPath.get(relPath)
+        if (prevBlob && prevBlob.hash !== hash) {
+          errors.push(
+            `${release.version}: 已发布图标路径 icons/${relPath} 的内容与 ${prevBlob.version} 不一致（禁止原地覆盖已发布图标）`,
+          )
+        } else if (!prevBlob) {
+          publishedBlobByPath.set(relPath, { version: release.version, hash })
+        }
+      }
+    }
+
+    if (index > 0) {
+      const prevRelease = versions[index - 1]
+      const prevByRef = new Map(prevRelease?.assets.map((asset) => [formatAssetRef(asset.kind, asset.key), asset]))
+      const releaseOwnedVersionedPaths = new Set<string>()
+      for (const asset of release.assets) {
+        for (const icon of asset.icons) {
+          if (!isRemoteIconUrl(icon) && isVersionedIconPath(asset.kind, asset.key, icon)) {
+            releaseOwnedVersionedPaths.add(icon)
+          }
+        }
+      }
       for (const asset of release.assets) {
         const ref = formatAssetRef(asset.kind, asset.key)
+        const prev = prevByRef.get(ref)
+        if (!prev) continue
+        const prevHadLocal = prev.icons.some((icon) => !isRemoteIconUrl(icon))
+        if (!prevHadLocal) continue
         for (const icon of asset.icons) {
-          if (!publishedOwner.has(icon)) publishedOwner.set(icon, ref)
-        }
-      }
-      continue
-    }
-    const prevRelease = versions[index - 1]
-    const prevByRef = new Map(prevRelease?.assets.map((asset) => [formatAssetRef(asset.kind, asset.key), asset]))
-    for (const asset of release.assets) {
-      const ref = formatAssetRef(asset.kind, asset.key)
-      const prev = prevByRef.get(ref)
-      if (prev) {
-        for (const oldIcon of prev.icons) {
-          if (!asset.icons.includes(oldIcon)) {
-            errors.push(
-              `${release.version}: ${ref} 移除了上一版图标地址（${oldIcon}）；换图时旧地址仍需保留在 icons 中，图片站点上的旧文件也不得删除或覆盖`,
-            )
+          if (isRemoteIconUrl(icon)) continue
+          if (prev.icons.includes(icon)) continue
+          if (publishedLocalPaths.has(icon) || releaseOwnedVersionedPaths.has(icon)) {
+            // 注册表轻量冗余：允许多个描述共享已发布或同版本自有的版本化物理图标文件。
+            continue
           }
-        }
-        if (
-          asset.icon !== prev.icon &&
-          !asset.icon.startsWith('http://') &&
-          !asset.icon.startsWith('https://') &&
-          !isVersionedIconPath(asset.kind, asset.key, asset.icon)
-        ) {
-          errors.push(
-            `${release.version}: ${ref} 更换图标后首图标必须是版本化路径（${asset.icon}）；应使用 <类别>/<内容键>@<内容哈希>.webp 或全新外部地址`,
-          )
-        }
-      }
-      for (const icon of asset.icons) {
-        const owner = publishedOwner.get(icon)
-        if (owner !== undefined) {
-          const carriedOver = prev?.icons.includes(icon) === true
-          if (!carriedOver) {
+          if (!isVersionedIconPath(asset.kind, asset.key, icon)) {
             errors.push(
-              `${release.version}: ${ref} 使用了之前版本已发布过的图标地址（${icon}，首次用于 ${owner}）；新图标必须使用带内容哈希的新地址`,
-            )
-          }
-          continue
-        }
-        if (prev && !prev.icons.includes(icon)) {
-          if (!icon.startsWith('http://') && !icon.startsWith('https://') && !isVersionedIconPath(asset.kind, asset.key, icon)) {
-            errors.push(
-              `${release.version}: ${ref} 的图标已变化但地址不是版本化路径（${icon}）；应使用 <类别>/<内容键>@<内容哈希>.webp 或全新外部地址`,
+              `${release.version}: ${ref} 的图标已变化且新增了未发布的本地路径（${icon}）；应使用 <类别>/<内容键>@<内容哈希>.webp`,
             )
           }
         }
       }
     }
+
     for (const asset of release.assets) {
-      const ref = formatAssetRef(asset.kind, asset.key)
       for (const icon of asset.icons) {
-        if (!publishedOwner.has(icon)) publishedOwner.set(icon, ref)
+        if (!isRemoteIconUrl(icon)) publishedLocalPaths.add(icon)
+      }
+    }
+  }
+
+  if (currentIconBlobs) {
+    for (const [relPath, hash] of currentIconBlobs) {
+      const prevBlob = publishedBlobByPath.get(relPath)
+      if (prevBlob && prevBlob.hash !== hash) {
+        errors.push(
+          `当前工作区: 已发布图标路径 icons/${relPath} 的内容与 ${prevBlob.version} 不一致（禁止原地覆盖已发布图标，请使用 @<内容哈希>.webp 新路径）`,
+        )
       }
     }
   }
@@ -166,17 +225,22 @@ function main(): void {
   const encyclopediaPkg = readJson<{ dependencies?: Record<string, string> }>(
     path.join(repoRoot, 'packages', 'encyclopedia', 'package.json'),
   )
-  const refDep = encyclopediaPkg.dependencies?.['@mmw-devs/xivstrat-reference']
-  if (refDep !== 'workspace:*' && refDep !== pkgVersion) {
+  const refDep = encyclopediaPkg.dependencies?.['@mmw-devs/xivstrat-game-assets']
+  if (refDep !== 'workspace:*') {
     errors.push(
-      `packages/encyclopedia/package.json 对 @mmw-devs/xivstrat-reference 的依赖应为 workspace:* 或与包版本 ${pkgVersion} 一致`,
+      'packages/encyclopedia/package.json 对 @mmw-devs/xivstrat-game-assets 的依赖应为 workspace:*',
     )
   }
   if (index.versions.length === 0) errors.push('releases/index.json 至少应包含一个版本')
   if (index.currentVersion !== pkgVersion) {
     errors.push(`releases/index.json 的 currentVersion（${index.currentVersion}）与包版本（${pkgVersion}）不一致`)
   }
-  const releases: { version: string; assets: readonly Asset[]; manifest: MigrationManifest }[] = []
+  const releases: {
+    version: string
+    assets: readonly Asset[]
+    manifest: MigrationManifest
+    iconBlobs?: ReadonlyMap<string, string>
+  }[] = []
   const manifests: MigrationManifest[] = []
   let previousVersion: string | undefined
   for (const entry of index.versions) {
@@ -220,6 +284,7 @@ function main(): void {
       errors.push(`${entry.version}: migration.toVersion 不一致：${String(manifest.toVersion)}`)
     }
     for (const issue of validateManifestShape(manifest)) errors.push(`${entry.version}: ${issue.message}`)
+    let iconBlobs: ReadonlyMap<string, string> | undefined
     if (entry.tag && gitTagExists(entry.tag)) {
       try {
         if (gitShow(entry.tag, entry.registry) !== registryText) {
@@ -228,11 +293,12 @@ function main(): void {
         if (gitShow(entry.tag, entry.migration) !== migrationText) {
           errors.push(`${entry.version}: ${entry.tag} 标签里的 ${entry.migration} 与当前文件不一致（已发布版本不可修改）`)
         }
+        iconBlobs = listTagIconBlobs(entry.tag)
       } catch (error) {
         errors.push(`${entry.version}: 无法读取标签 ${entry.tag} 中的发布文件：${String(error)}`)
       }
     }
-    releases.push({ version: entry.version, assets: registry.assets, manifest })
+    releases.push({ version: entry.version, assets: registry.assets, manifest, iconBlobs })
     manifests.push(manifest)
   }
   const validation = validateMigrationManifests(manifests)
@@ -253,7 +319,7 @@ function main(): void {
       errors.push(`${prev.version} → ${next.version}: ${error}`)
     }
   }
-  checkIconImmutability(releases, errors)
+  checkIconImmutability(releases, errors, listWorkingIconBlobs(repoRoot))
 
   const latest = releases[releases.length - 1]
   if (args.release) {
@@ -289,4 +355,7 @@ function main(): void {
   )
 }
 
-main()
+const entryUrl = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : ''
+if (entryUrl === import.meta.url) {
+  main()
+}

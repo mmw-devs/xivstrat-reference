@@ -1,4 +1,4 @@
-import type { Asset } from '@mmw-devs/xivstrat-reference'
+import type { Asset } from '@mmw-devs/xivstrat-game-assets'
 import { assetEntryId } from './helpers.ts'
 import type {
   CompileInput,
@@ -411,7 +411,7 @@ export function validateEntries(
 /**
  * 根据素材目录生成基础词条，再应用手工词条草稿。
  * - 已被手工词条 `assets` 声明覆盖的素材，不再生成独立的空占位 `catalog` 词条。
- * - 名称为空的素材不生成基础词条；没有说明文字的战斗标记（`indicator`）也不自动生成空占位词条。
+ * - 名称为空或说明文字（`description`）为空的素材不自动生成基础词条，仅保留在游戏素材目录中。
  * - 需要补充时可在手工草稿里指定标题/正文，它们仍会自动关联对应素材。
  */
 export function compileEntries({ assets, drafts = [] }: CompileInput): CompileResult {
@@ -558,7 +558,7 @@ export function compileEntries({ assets, drafts = [] }: CompileInput): CompileRe
     const title = normalizeText(asset.name)
     if (title === '') continue
     const body = bodyFromDescription(asset.description)
-    if (asset.kind === 'indicator' && body.length === 0) continue
+    if (body.length === 0) continue
     entriesById.set(
       id,
       freezeEntry({

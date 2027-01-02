@@ -23,11 +23,13 @@ importers:
 
   packages/encyclopedia:
     dependencies:
-      '@mmw-devs/xivstrat-reference':
+      '@mmw-devs/xivstrat-game-assets':
         specifier: workspace:*
         version: link:../game-assets
 
   packages/game-assets: {}
+
+  packages/reference: {}
 
 packages:
 
